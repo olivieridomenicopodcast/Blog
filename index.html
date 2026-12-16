@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quaderno del blog · companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--carbone:#202020;--carta:#F4F0E7;--ocra:#D6B66C;--mattone:#B64D3E;
+  --line:rgba(32,32,32,.14);--soft:rgba(32,32,32,.06);
+  --serif:'DM Serif Display',Georgia,serif;--sans:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carta);color:var(--carbone);font:15px/1.5 var(--sans)}
+header.top{background:var(--carbone);color:var(--carta);padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header.top h1{font:400 22px var(--serif);margin:0;flex:1;min-width:200px}
+header.top h1 small{font:12px var(--sans);opacity:.6;margin-left:8px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--carta);opacity:.65;padding:7px 12px;border-radius:6px;cursor:pointer;font:500 14px var(--sans)}
+nav button:hover{opacity:1}
+nav button.on{background:var(--ocra);color:var(--carbone);opacity:1}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 80px}
+h2{font:400 30px var(--serif);margin:0 0 4px}
+h3{font:400 20px var(--serif);margin:22px 0 8px}
+.sub{color:#666;margin:0 0 18px}
+button,.btn{font:500 13px var(--sans);border:1px solid var(--carbone);background:transparent;color:var(--carbone);padding:6px 11px;border-radius:6px;cursor:pointer}
+button:hover{background:var(--carbone);color:var(--carta)}
+button.pri{background:var(--mattone);border-color:var(--mattone);color:#fff}
+button.pri:hover{filter:brightness(1.1);background:var(--mattone)}
+button.ghost{border-color:transparent;opacity:.6}
+button.ghost:hover{opacity:1;background:var(--soft);color:var(--carbone)}
+input,textarea,select{font:inherit;color:inherit;background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ocra);border-color:transparent}
+textarea{resize:vertical;min-height:70px}
+label{display:block;font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:#666;margin:14px 0 4px}
+.card{background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:140px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.chip{display:inline-block;font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:var(--soft)}
+.chip.ocra{background:var(--ocra)}.chip.mat{background:var(--mattone);color:#fff}.chip.car{background:var(--carbone);color:var(--carta)}
+.note{border-left:4px solid var(--ocra)}
+.note.tengo{border-left-color:#4a7c59}
+.note.scartata{opacity:.45;border-left-color:#999}
+.note.wrong{border-left-color:var(--mattone)}
+.note .txt{white-space:pre-wrap;margin:6px 0}
+.note .meta{font-size:12px;color:#777;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.filters button.on{background:var(--carbone);color:var(--carta)}
+.empty{padding:30px;text-align:center;color:#888;border:1px dashed var(--line);border-radius:10px}
+.pal{display:flex;gap:10px;flex-wrap:wrap}
+.pal div{width:110px}
+.pal input[type=color]{height:56px;padding:2px;cursor:pointer}
+.pal input[type=text]{margin-top:4px;font:12px monospace}
+.editor textarea.body{min-height:420px;font:15px/1.6 Georgia,serif}
+.prev{background:var(--carta);border:1px solid var(--line);border-radius:10px;padding:26px;font-family:var(--sans)}
+.prev h1{font:400 44px/1.05 var(--serif);margin:0 0 6px}
+.prev .tag{font:400 22px var(--serif);margin:0 0 14px}
+.prev .hook{font-weight:600;margin:0 0 14px}
+.prev .kick{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.prev h4{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 2px}
+.prev p{margin:0 0 10px;white-space:pre-wrap}
+.prev hr{border:0;border-top:1px solid rgba(0,0,0,.2);margin:18px 0}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.todo input{width:auto;margin-top:4px}
+.todo.done span{text-decoration:line-through;opacity:.5}
+.rub .num{font:400 28px var(--serif);color:var(--mattone)}
+.warn{background:#fbeae6;border:1px solid var(--mattone);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.stats{font-size:12px;color:#777}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--carbone);color:var(--carta);padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="brandTitle">Quaderno del blog<small>companion · idee, bozze, identità</small></h1>
+  <nav id="nav"></nav>
+  <div class="row">
+    <button id="exp" class="ghost" style="color:var(--carta)">⬇ Esporta</button>
+    <button id="imp" class="ghost" style="color:var(--carta)">⬆ Importa</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ SEED: materiale iniziale incollato da ChatGPT (tutto da rivedere) ============ */
+const SEED = () => ({
+  v: 1,
+  brand: {
+    name: 'Troppe Schede Aperte',
+    nameStatus: 'provvisorio',
+    tagline: 'Una vita sola. Troppe idee.',
+    subtitle: 'Pensieri, progetti e altre forme di procrastinazione creativa.',
+    firstLine: 'Una vita sola. Troppe idee. E nessuna intenzione di risolvere la situazione.',
+    promise: 'Qui non troverai qualcuno che ha capito come funziona la vita. Troverai qualcuno che sta cercando di capirlo insieme a te.',
+    voice: 'Ironico, mai comico a tutti i costi.\nSincero, anche quando è scomodo.\nAutoironico, ma non autodenigratorio.\nCurioso, trasversale e un po\' disordinato.\nUmano, non motivazionale.',
+    avoid: 'Guru della produttività, sveglia alle 5 per fare yoga, "insegui i tuoi sogni", foto stock con MacBook, imitare Zerocalcare.',
+    exposure: 'Molto (anche paure, insicurezze, fallimenti)',
+    author: 'Niky, con la faccia',
+    palette: [
+      {n:'Carbone',c:'#202020'},{n:'Carta',c:'#F4F0E7'},{n:'Ocra',c:'#D6B66C'},{n:'Mattone',c:'#B64D3E'}],
+    fontTitle: 'DM Serif Display',
+    fontBody: 'Inter',
+    fontNote: 'Un font manoscritto per appunti e annotazioni (da scegliere)',
+    menu: 'Home | Gli articoli | Chi sono | La community',
+    visual: 'Editoriale, ironico, un po\' disordinato: titoli grandi e ironici, piccole illustrazioni (anche AI), foto reali della quotidianità, elementi disegnati a mano da quaderno. Logo: tipografico con icona di browser con troppe linguette storte/sovrapposte.'
+  },
+  rubriche: [
+    {id:'r1',name:'Fuori dalla fabbrica',desc:'Rapporto con il lavoro, sicurezza economica, desiderio di cambiare vita, convivenza tra dipendente e freelance.',ex:'«Otto ore a produrre cucine. Poi torno a casa e provo a costruire la mia vita».',alt:'Il lavoro e le altre forme di sopravvivenza',keep:true},
+    {id:'r2',name:'Un\'altra cosa che vorrei fare',desc:'Multipotenzialità, nuovi interessi, progetti iniziati, entusiasmo e incapacità cronica di scegliere.',ex:'«Volevo imparare Godot. Ora sto progettando un sistema di combattimento per un gioco che non esiste».',alt:'Troppe passioni, poco tempo',keep:true},
+    {id:'r3',name:'Pensieri non richiesti',desc:'Riflessioni personali, paure, vita adulta, relazioni, aspettative e società.',ex:'«A un certo punto tutti sembrano sapere cosa stanno facendo. Io sospetto che mentano».',alt:'Pensieri non richiesti',keep:true},
+    {id:'r4',name:'Reparto progetti incompiuti',desc:'Esperimenti creativi: quelli che funzionano e quelli che finiscono nel dimenticatoio.',ex:'«Ho creato un gioco da tavolo. Adesso devo solo trovare qualcuno disposto a giocarci».',alt:'Progetti in corso (e forse mai conclusi)',keep:true},
+    {id:'r5',name:'Non sono l\'unico, vero?',desc:'La rubrica community: domande, esperienze dei lettori, confessioni, situazioni assurde condivise.',ex:'«Qual è il progetto che avete abbandonato più velocemente dopo averlo dichiarato il progetto della vostra vita?»',alt:'',keep:true}
+  ],
+  homepage: {
+    kicker: 'Un progetto di Niky',
+    title: 'TROPPE SCHEDE APERTE.',
+    tagline: 'Una vita sola. Troppe idee.',
+    hook: 'Non so se ho un piano. Ma ho diverse bozze.',
+    intro: 'Benvenuto su Troppe Schede Aperte.\n\nQuesto è uno spazio dedicato a chi ha troppi interessi, troppe idee e una quantità di tempo decisamente insufficiente per realizzarle tutte.\n\nA chi lavora otto ore e poi torna a casa con l\'ambizione di costruire un impero creativo.\n\nA chi comincia a studiare una cosa e, tre giorni dopo, si ritrova a guardare tutorial su tutt\'altro.\n\nA chi vorrebbe cambiare vita, ma prima deve capire come pagare le bollette.\n\nInsomma, a chi ha il cervello con 47 schede aperte e non ha ancora trovato quella che sta riproducendo la musica.',
+    about: 'Mi chiamo Niky.\n\nDi giorno lavoro in fabbrica. Nel tempo che rimane faccio il freelance nel mondo dei podcast, compongo musica, progetto giochi da tavolo, studio programmazione e ogni tanto mi convinco che sia una buona idea iniziare qualcosa di nuovo.\n\nNon ho ancora capito quale sia la mia strada. Anzi, sospetto di averne individuate troppe.\n\nNon sono qui per insegnarti niente. Al massimo possiamo sbagliare qualcosa insieme.',
+    ctaTitle: 'Hai anche tu troppe schede aperte?',
+    cta: 'Raccontami cosa stai cercando di fare, cosa hai lasciato a metà o quale progetto ti sta occupando la testa da sei mesi.\n\nNon prometto soluzioni, ma almeno possiamo scoprire di non essere gli unici.',
+    signoff: 'Benvenuto a bordo. — Niky'
+  },
+  articles: [{
+    id:'a1', title:'Non so cosa voglio fare da grande', status:'bozza', rubrica:'r2',
+    question:'Hai già capito cosa vuoi fare da grande oppure sei ancora nella fase in cui ogni nuovo interesse sembra destinato a diventare il progetto della tua vita?',
+    todo:'⚠ Il titolo originale diceva "E ho superato i trent\'anni": NON è vero, da togliere/riscrivere. Verificare tutte le affermazioni biografiche (età, "ho pubblicato album", ecc.) prima di pubblicare. Scrivere con episodi concreti miei: ChatGPT non li conosce.',
+    body:'# Non so cosa voglio fare da grande\n\n[BOZZA DI CHATGPT — da riscrivere con la mia voce e fatti veri]\n\nC\'è una cosa che nessuno ti spiega quando diventi adulto: a un certo punto dovresti aver capito cosa vuoi fare della tua vita.\n\nNon so esattamente quando succeda. Probabilmente durante una riunione segreta alla quale non sono stato invitato.\n\nPerché io, a quanto pare, non l\'ho ancora capito.\n\n## Il problema è che mi piace fare troppe cose\n\nLavoro in fabbrica, nel settore delle cucine. Ma ho anche un\'attività freelance come podcast coach, editor e sound designer.\n\nCompongo musica. Ho pubblicato album. Ho progettato giochi da tavolo. Mi interessano i videogiochi e sto imparando a programmare.\n\nIn sostanza, se esistesse un modo per trasformare ogni interesse in una professione, probabilmente avrei già bisogno di un commercialista dedicato.\n\nIl problema è che ogni volta che scopro qualcosa di nuovo mi succede la stessa cosa. Mi entusiasmo. Comincio a studiare. Compro qualcosa che mi serve per iniziare. Apro una cartella sul computer. Magari creo anche un documento con il piano di sviluppo del progetto.\n\nPoi arriva un\'altra idea. E ricomincia tutto.\n\n## La doppia vita\n\nC\'è una differenza tra avere tanti interessi e riuscire a costruirci qualcosa. Io ho un lavoro dipendente e un\'attività freelance: da una parte la sicurezza di uno stipendio, dall\'altra il desiderio di vivere facendo qualcosa che sento più mio.\n\nQuando finisci di lavorare e torni a casa, non hai improvvisamente otto ore libere per inseguire i tuoi sogni. Hai una giornata alle spalle. Hai le cose da fare. Hai una vita.\n\nE così ti ritrovi a cercare di incastrare una seconda vita dentro gli spazi lasciati liberi dalla prima.\n\nA volte è entusiasmante. Altre volte vorresti semplicemente guardare una serie senza sentirti in colpa perché non stai facendo qualcosa di produttivo.\n\n## Ma forse non dobbiamo scegliere per forza\n\nAvere tanti interessi non significa necessariamente avere tante possibilità. Significa anche dover scegliere dove investire il proprio tempo. Significa chiederti se stai davvero costruendo qualcosa oppure se stai semplicemente collezionando inizi.\n\nForse il problema è voler dare a ogni interesse una destinazione, un\'utilità, un risultato. Forse alcune cose possono semplicemente piacerci. Anche se non ci pagano. Anche se rimangono in una cartella chiamata "Progetto definitivo 2".\n\n## Perché ho aperto questo spazio\n\nNon perché abbia trovato una formula per gestire tutto. E nemmeno perché voglia diventare l\'ennesimo tizio su Internet che ti spiega come essere produttivo mentre sorseggia un caffè davanti a un MacBook.\n\nVoglio raccontare cosa significa provare a costruirsi una strada quando non si ha ancora ben chiaro quale sia. E magari scoprire che là fuori ci sono altre persone nella stessa situazione.\n\nNon so ancora dove ci porterà tutto questo. Ma intanto ho aperto un\'altra scheda. E questa volta spero di non chiuderla.'
+  }, {
+    id:'a2', title:'Ho due lavori, ma quello che vorrei fare è il terzo', status:'idea', rubrica:'r1', question:'', todo:'', body:'La doppia vita fabbrica-freelance.'
+  }, {
+    id:'a3', title:'La multipotenzialità è bellissima. Finché non devi scegliere', status:'idea', rubrica:'r2', question:'', todo:'', body:'Il lato divertente e quello frustrante di avere troppi interessi.'
+  }, {
+    id:'a4', title:'Il problema non è avere troppe idee. È che ogni idea sembra quella definitiva', status:'idea', rubrica:'r2', question:'', todo:'', body:'La sindrome del nuovo progetto.'
+  }, {
+    id:'a5', title:'Esiste qualcuno che ha davvero capito cosa sta facendo?', status:'idea', rubrica:'r5', question:'', todo:'', body:'Articolo aperto ai lettori, primo vero momento comunitario.'
+  }],
+  notes: [
+    n('nome','Fuori Produzione','Alternativa di nome','nuova'),
+    n('nome','La Vita in Bozza','Alternativa di nome','nuova'),
+    n('nome','Non Era Questo Il Piano','Alternativa di nome','nuova'),
+    n('nome','Troppe Schede Aperte','Scelta provvisoria. Il titolo definitivo probabilmente sarà diverso.','tengo'),
+    n('frase','Una vita sola. Troppe idee. E nessuna intenzione di risolvere la situazione.','Prima frase proposta per il sito','nuova'),
+    n('frase','Non so se ho un piano. Ma ho diverse bozze.','Hook homepage','nuova'),
+    n('frase','Abbiamo un lavoro, delle responsabilità, delle bollette e una quantità imbarazzante di interessi. Vorremmo scrivere un libro, comporre un album, aprire un\'attività, imparare a programmare, costruire un gioco da tavolo e magari anche dormire otto ore. Non necessariamente in quest\'ordine.','Manifesto (apertura)','nuova'),
+    n('frase','Perché forse non dobbiamo necessariamente trovare la nostra strada. Forse dobbiamo solo smettere di cercare di percorrerne una sola.','Manifesto (chiusura)','nuova'),
+    n('frase','La vita adulta è sostanzialmente un gestionale con pessime meccaniche.','Battuta di ChatGPT, tono da valutare','nuova'),
+    n('frase','Il cervello con 47 schede aperte che non ha ancora trovato quella che sta riproducendo la musica.','Immagine ricorrente','nuova'),
+    n('idea','Obiettivo: chi legge deve pensare "ASPETTA, MA QUESTA COSA SUCCEDE ANCHE A ME!", non "questo articolo parla di Niky".','Principio editoriale','tengo'),
+    n('idea','Il blog non parla di multipotenzialità/fabbrica/freelance: sono ingredienti. Tema: vivere una vita con troppe cose da fare cercando di non impazzire.','Posizionamento','tengo'),
+    n('idea','Formato articolo: 1) episodio concreto 2) riflessione ironica 3) pensiero più profondo 4) domanda finale ai lettori.','Struttura','tengo'),
+    n('idea','Ritmo: 1 articolo a settimana (500-900 parole), 1 domanda alla community, 1 newsletter riepilogo, 0 obblighi social.','Ritmo editoriale','tengo'),
+    n('idea','Community a 3 livelli: lettore → partecipante (commenta) → membro (newsletter). In futuro: articoli collettivi con le storie dei lettori.','Community','nuova'),
+    n('idea','Articolo collettivo: «20 persone raccontano il lavoro che vorrebbero fare ma non hanno il coraggio di iniziare».','Idea futura','nuova'),
+    n('idea','Lancio: prima 3 articoli pubblicati, poi newsletter. Non comprare nulla finché il concept non è validato.','Lancio','nuova'),
+    n('idea','Piattaforme valutate: Ghost (prima scelta di ChatGPT), WordPress (flessibile), Substack (più semplice, meno controllo).','Piattaforma','nuova'),
+    n('idea','Regola anti-procrastinazione: il sito deve essere abbastanza bello da rappresentarmi, non così perfetto da impedirmi di pubblicare.','Regola','tengo'),
+    n('domanda','Qual è il progetto che avete abbandonato più velocemente dopo averlo dichiarato come il progetto della vostra vita?','Community','nuova'),
+    n('domanda','Hai già capito cosa vuoi fare da grande?','Chiusura primo articolo','nuova'),
+    n('dubbio','"Ho superato i trent\'anni" nel titolo del primo articolo','Non è vero → togliere/riscrivere.','nuova',true),
+    n('dubbio','Tutta la bozza del primo articolo è scritta da ChatGPT senza episodi reali. Va riscritta con fatti e voce miei.','Ci sono affermazioni non verificate (es. "ho pubblicato album" è vero, ma altre cose no?). Rivedere riga per riga.','nuova',true),
+    n('dubbio','Le immagini/fonti linkate nel testo di ChatGPT (Medium, rawpixel, ecc.) sono solo riferimenti suoi, non materiale mio.','Ignorare.','nuova'),
+    n('dubbio','Esposizione personale "molto": decidere dove sta il limite (Erika, Scavolini, ecc.).','Da decidere con calma','nuova'),
+    n('dubbio','Nome "Troppe Schede Aperte": è davvero quello? Cercare ancora.','Provvisorio','nuova')
+  ],
+  plan: [
+    {t:'Decidere il nome definitivo',d:false},
+    {t:'Decidere dove sta il limite dell\'esposizione personale',d:false},
+    {t:'Riscrivere il primo articolo con episodi veri',d:false},
+    {t:'Scrivere altri 2 articoli (ne servono 3 al lancio)',d:false},
+    {t:'Logo + immagine profilo (icona browser con linguette storte)',d:false},
+    {t:'Scegliere piattaforma (Ghost / WordPress / Substack) senza comprare nulla prima di validare',d:false},
+    {t:'Homepage definitiva',d:false},
+    {t:'Newsletter + modulo per raccogliere le risposte dei lettori',d:false},
+    {t:'Primo mese: 1 articolo a settimana, senza inseguire numeri',d:false}
+  ]
+});
+function n(type,text,note,status,wrong){return {id:'n'+Math.random().toString(36).slice(2,9),type,text,note:note||'',status:status||'nuova',wrong:!!wrong,src:'ChatGPT',at:Date.now()}}
+
+/* ============ STATE ============ */
+const KEY='blog-companion-v1';
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.v)S=SEED();
+let tab=localStorage.getItem('blog-tab')||'raccolta';
+let F={type:'tutte',status:'attive',q:''};
+let artId=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+let st;function save(){clearTimeout(st);st=setTimeout(()=>localStorage.setItem(KEY,JSON.stringify(S)),150);applyBrand()}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function applyBrand(){
+  const p=S.brand.palette,r=document.documentElement.style;
+  [['--carbone',0],['--carta',1],['--ocra',2],['--mattone',3]].forEach(([k,i])=>r.setProperty(k,p[i].c));
+  r.setProperty('--serif',`'${S.brand.fontTitle}',Georgia,serif`);
+  r.setProperty('--sans',`'${S.brand.fontBody}',system-ui,sans-serif`);
+  $('#brandTitle').innerHTML=esc(S.brand.name)+'<small>companion · idee, bozze, identità</small>';
+}
+function setPath(path,val){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=val}
+
+const TABS=[['raccolta','Raccolta'],['articoli','Articoli'],['identita','Identità'],['rubriche','Rubriche'],['homepage','Homepage'],['piano','Piano']];
+const TYPES={idea:'Idea',nome:'Nome',frase:'Frase',domanda:'Domanda',dubbio:'Da sistemare'};
+
+/* ============ VIEWS ============ */
+function renderNav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}
+
+function vRaccolta(){
+  const counts=t=>S.notes.filter(x=>t==='tutte'?true:x.type===t).length;
+  let list=S.notes.filter(x=>(F.type==='tutte'||x.type===F.type)&&(F.status==='tutte'||(F.status==='attive'?x.status!=='scartata':x.status===F.status))&&(!F.q||(x.text+x.note).toLowerCase().includes(F.q.toLowerCase())));
+  return `<h2>Raccolta</h2><p class="sub">Tutto il materiale grezzo: idee, nomi, frasi, domande, cose da sistemare. Quello di ChatGPT è marcato e va setacciato.</p>
+  <div class="card"><div class="row">
+    <select id="nType" style="width:150px">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
+    <input id="nText" class="grow" placeholder="Scrivi un'idea, un nome, una frase…" style="flex:3">
+    <button class="pri" data-a="addNote">Aggiungi</button></div>
+    <input id="nNote" placeholder="Nota opzionale" style="margin-top:8px"></div>
+  <div class="row"><input id="q" placeholder="Cerca…" value="${esc(F.q)}" style="max-width:240px">
+    <select id="fs" style="width:160px">${[['attive','Non scartate'],['nuova','Da valutare'],['tengo','Tengo'],['scartata','Scartate'],['tutte','Tutte']].map(([k,l])=>`<option value="${k}" ${F.status===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="filters">${['tutte',...Object.keys(TYPES)].map(t=>`<button data-f="${t}" class="${F.type===t?'on':''}">${t==='tutte'?'Tutte':TYPES[t]} · ${counts(t)}</button>`).join('')}</div>
+  ${list.length?list.map(noteCard).join(''):'<div class="empty">Niente qui. Strano, per uno con troppe schede aperte.</div>'}`;
+}
+function noteCard(x){
+  return `<div class="card note ${x.status} ${x.wrong?'wrong':''}" data-id="${x.id}">
+   <div class="meta"><span class="chip car">${TYPES[x.type]||x.type}</span>
+    ${x.src==='ChatGPT'?'<span class="chip ocra">da ChatGPT</span>':''}
+    ${x.wrong?'<span class="chip mat">⚠ non vero / da correggere</span>':''}
+    <span class="chip">${x.status==='nuova'?'da valutare':x.status}</span></div>
+   <div class="txt">${esc(x.text)}</div>
+   ${x.note?`<div class="meta">↳ ${esc(x.note)}</div>`:''}
+   <div class="row" style="margin-top:8px">
+    <button data-a="nSt" data-v="tengo">Tengo</button>
+    <button data-a="nSt" data-v="scartata">Scarta</button>
+    ${x.status!=='nuova'?'<button class="ghost" data-a="nSt" data-v="nuova">Rimetti in valutazione</button>':''}
+    <button class="ghost" data-a="nWrong">${x.wrong?'Togli ⚠':'⚠ Segna come sbagliata'}</button>
+    <button class="ghost" data-a="nEdit">Modifica</button>
+    ${x.type==='idea'||x.type==='frase'?'<button class="ghost" data-a="nToArt">→ Articolo</button>':''}
+    <button class="ghost" data-a="nDel">Elimina</button></div></div>`;
+}
+
+const STAT=['idea','bozza','revisione','pubblicato'];
+function vArticoli(){
+  if(artId){const a=S.articles.find(x=>x.id===artId);if(a)return vEditor(a);artId=null}
+  return `<h2>Articoli</h2><p class="sub">Dalla scintilla alla pubblicazione. Ne servono 3 al lancio, poi uno a settimana.</p>
+  <div class="row" style="margin-bottom:14px"><button class="pri" data-a="addArt">+ Nuovo articolo</button></div>
+  ${STAT.map(s=>{const l=S.articles.filter(a=>a.status===s);return l.length?`<h3>${s[0].toUpperCase()+s.slice(1)} · ${l.length}</h3>`+l.map(a=>`<div class="card"><div class="row"><div class="grow"><strong>${esc(a.title||'Senza titolo')}</strong><div class="stats">${rubName(a.rubrica)} · ${wc(a.body)} parole${a.todo?' · ⚠ ha note da sistemare':''}</div></div><button data-a="openArt" data-id="${a.id}">Apri</button></div></div>`).join(''):''}).join('')}`;
+}
+const wc=t=>(t||'').trim()?(t.trim().split(/\s+/).length):0;
+const rubName=id=>(S.rubriche.find(r=>r.id===id)||{}).name||'senza rubrica';
+function vEditor(a){
+  return `<div class="row" style="margin-bottom:10px"><button data-a="back">← Articoli</button><div class="grow"></div><button class="ghost" data-a="delArt">Elimina articolo</button></div>
+  <div class="editor"><label>Titolo</label><input data-art="title" value="${esc(a.title)}" style="font:400 24px var(--serif)">
+  <div class="row"><div class="grow"><label>Stato</label><select data-art="status">${STAT.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="grow"><label>Rubrica</label><select data-art="rubrica"><option value="">—</option>${S.rubriche.map(r=>`<option value="${r.id}" ${a.rubrica===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div></div>
+  ${a.todo!==undefined?`<label>Da sistemare / appunti</label><textarea data-art="todo" ${a.todo?'style="border-color:var(--mattone);background:#fbeae6"':''}>${esc(a.todo)}</textarea>`:''}
+  <label>Testo <span id="wcnt" style="text-transform:none;font-weight:400">· ${wc(a.body)} parole (obiettivo 500–900)</span></label>
+  <textarea class="body" data-art="body">${esc(a.body)}</textarea>
+  <label>Domanda finale ai lettori</label><textarea data-art="question">${esc(a.question)}</textarea>
+  <div class="stats" style="margin-top:10px">Struttura: episodio concreto → riflessione ironica → pensiero più profondo → domanda.</div></div>`;
+}
+
+function vIdentita(){
+  const b=S.brand;
+  const f=(k,l,ta)=>`<label>${l}</label>${ta?`<textarea data-p="brand.${k}">${esc(b[k])}</textarea>`:`<input data-p="brand.${k}" value="${esc(b[k])}">`}`;
+  return `<h2>Identità</h2><p class="sub">Il nome è provvisorio. Cambialo qui e si aggiorna ovunque (anche la homepage).</p>
+  <div class="grid2"><div>${f('name','Nome del blog')}${f('nameStatus','Stato del nome')}${f('tagline','Tagline')}${f('subtitle','Sottotitolo')}${f('firstLine','Prima frase del sito')}${f('promise','Promessa ai lettori',1)}${f('author','Identità autore')}${f('exposure','Esposizione personale')}</div>
+  <div>${f('voice','Voce e personalità',1)}${f('avoid','Da evitare',1)}${f('visual','Direzione visiva',1)}${f('menu','Menu principale')}
+  <label>Palette</label><div class="pal">${b.palette.map((p,i)=>`<div><input type="color" data-p="brand.palette.${i}.c" value="${p.c}"><input type="text" data-p="brand.palette.${i}.n" value="${esc(p.n)}"><input type="text" data-p="brand.palette.${i}.c" value="${p.c}"></div>`).join('')}</div>
+  ${f('fontTitle','Font titoli (Google Fonts)')}${f('fontBody','Font testo')}${f('fontNote','Font appunti')}
+  <p class="stats">I colori si applicano subito a tutta l'app, così li vedi in uso.</p></div></div>`;
+}
+
+function vRubriche(){
+  return `<h2>Rubriche</h2><p class="sub">Cinque proposte di ChatGPT. Tieni, rinomina, taglia.</p>
+  <div class="row" style="margin-bottom:12px"><button class="pri" data-a="addRub">+ Nuova rubrica</button></div>
+  ${S.rubriche.map((r,i)=>`<div class="card rub ${r.keep?'':'note scartata'}"><div class="row"><span class="num">0${i+1}</span><input class="grow" data-p="rubriche.${i}.name" value="${esc(r.name)}" style="font:400 20px var(--serif)"><label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;font-weight:500"><input type="checkbox" style="width:auto" data-chk="rubriche.${i}.keep" ${r.keep?'checked':''}> la tengo</label><button class="ghost" data-a="delRub" data-i="${i}">Elimina</button></div>
+  <label>Di cosa parla</label><textarea data-p="rubriche.${i}.desc">${esc(r.desc)}</textarea>
+  <label>Esempio di titolo/spunto</label><input data-p="rubriche.${i}.ex" value="${esc(r.ex)}">
+  <label>Nome alternativo (versione homepage)</label><input data-p="rubriche.${i}.alt" value="${esc(r.alt)}"></div>`).join('')}`;
+}
+
+function homeHTML(){
+  const h=S.homepage,p=S.brand.palette;
+  const para=t=>esc(t);
+  const rs=S.rubriche.filter(r=>r.keep);
+  return `<div class="prev" style="background:${p[1].c};color:${p[0].c}">
+   <div class="kick" style="color:${p[3].c}">${esc(h.kicker)}</div>
+   <h1>${esc(h.title)}</h1><div class="tag">${esc(h.tagline)}</div><p class="hook" style="color:${p[3].c}">${esc(h.hook)}</p>
+   <p>${para(h.intro)}</p><hr><h3 style="margin-top:0">Cosa succede qui?</h3>
+   ${rs.map(r=>`<h4 style="color:${p[3].c}">${esc(r.alt||r.name)}</h4><p>${esc(r.desc)}</p>`).join('')}<hr>
+   <h3 style="margin-top:0">Chi c'è dietro?</h3><p>${para(h.about)}</p><hr>
+   <div style="background:${p[0].c};color:${p[1].c};padding:18px;border-radius:8px"><h3 style="margin:0 0 8px;color:${p[2].c}">${esc(h.ctaTitle)}</h3><p>${para(h.cta)}</p><strong>${esc(h.signoff)}</strong></div></div>`;
+}
+function vHomepage(){
+  const h=S.homepage;const f=(k,l,ta)=>`<label>${l}</label>${ta?`<textarea data-p="homepage.${k}" data-live="1" style="min-height:${ta}px">${esc(h[k])}</textarea>`:`<input data-p="homepage.${k}" data-live="1" value="${esc(h[k])}">`}`;
+  return `<h2>Homepage</h2><p class="sub">Testi a sinistra, anteprima con la tua palette a destra. Le sezioni vengono dalle rubriche che tieni.</p>
+  <div class="grid2"><div>${f('kicker','Sopratitolo')}${f('title','Titolo')}${f('tagline','Tagline')}${f('hook','Hook')}${f('intro','Introduzione',200)}${f('about','Chi c\'è dietro',180)}${f('ctaTitle','Titolo invito')}${f('cta','Invito ai lettori',100)}${f('signoff','Firma')}</div>
+  <div id="homePrev">${homeHTML()}</div></div>`;
+}
+
+function vPiano(){
+  return `<h2>Piano di lancio</h2><p class="sub">Una cosa alla volta. Regola: non dedicare tre settimane al logo e zero al primo articolo.</p>
+  <div class="card">${S.plan.map((p,i)=>`<div class="todo ${p.d?'done':''}"><input type="checkbox" data-chk="plan.${i}.d" ${p.d?'checked':''}><span class="grow">${esc(p.t)}</span><button class="ghost" data-a="delPlan" data-i="${i}">✕</button></div>`).join('')}
+  <div class="row" style="margin-top:12px"><input id="newPlan" class="grow" placeholder="Nuovo passo…"><button class="pri" data-a="addPlan">Aggiungi</button></div></div>
+  <div class="stats">${S.plan.filter(p=>p.d).length}/${S.plan.length} fatto</div>
+  <h3>Ritmo editoriale</h3><div class="card">1 articolo a settimana · 500–900 parole · 1 domanda ai lettori in fondo · 1 newsletter di riepilogo · 0 obblighi social</div>
+  <h3>Backup</h3><div class="card">I dati vivono nel browser (localStorage). Usa <strong>Esporta</strong> in alto per salvare un file JSON e <strong>Importa</strong> per riprenderlo su un altro dispositivo.
+  <div class="row" style="margin-top:10px"><button data-a="reset">Ripristina materiale iniziale (cancella le modifiche)</button></div></div>`;
+}
+
+const VIEWS={raccolta:vRaccolta,articoli:vArticoli,identita:vIdentita,rubriche:vRubriche,homepage:vHomepage,piano:vPiano};
+function render(){renderNav();$('#app').innerHTML=VIEWS[tab]();applyBrand()}
+
+/* ============ EVENTS ============ */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-a],[data-f]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;artId=null;localStorage.setItem('blog-tab',tab);return render()}
+  if(t.dataset.f){F.type=t.dataset.f;return render()}
+  const a=t.dataset.a,card=t.closest('[data-id]'),id=card&&card.dataset.id||t.dataset.id;
+  const note=S.notes.find(x=>x.id===id);
+  switch(a){
+   case 'addNote':{const v=$('#nText').value.trim();if(!v)return;S.notes.unshift({id:'n'+uid(),type:$('#nType').value,text:v,note:$('#nNote').value.trim(),status:'nuova',wrong:false,src:'Niky',at:Date.now()});break}
+   case 'nSt':note.status=t.dataset.v;break;
+   case 'nWrong':note.wrong=!note.wrong;break;
+   case 'nDel':if(!confirm('Eliminare?'))return;S.notes=S.notes.filter(x=>x!==note);break;
+   case 'nEdit':{const v=prompt('Testo',note.text);if(v===null)return;note.text=v;const m=prompt('Nota',note.note);if(m!==null)note.note=m;break}
+   case 'nToArt':{const na={id:'a'+uid(),title:note.text.slice(0,90),status:'idea',rubrica:'',question:'',todo:'',body:note.note};S.articles.push(na);note.status='tengo';toast('Creato articolo-idea');break}
+   case 'addArt':{const na={id:'a'+uid(),title:'',status:'idea',rubrica:'',question:'',todo:'',body:''};S.articles.push(na);artId=na.id;break}
+   case 'openArt':artId=id;break;
+   case 'back':artId=null;break;
+   case 'delArt':if(!confirm('Eliminare questo articolo?'))return;S.articles=S.articles.filter(x=>x.id!==artId);artId=null;break;
+   case 'addRub':S.rubriche.push({id:'r'+uid(),name:'Nuova rubrica',desc:'',ex:'',alt:'',keep:true});break;
+   case 'delRub':if(!confirm('Eliminare la rubrica?'))return;S.rubriche.splice(+t.dataset.i,1);break;
+   case 'addPlan':{const v=$('#newPlan').value.trim();if(!v)return;S.plan.push({t:v,d:false});break}
+   case 'delPlan':S.plan.splice(+t.dataset.i,1);break;
+   case 'reset':if(!confirm('Perdi tutte le modifiche e torni al materiale iniziale. Sicuro?'))return;S=SEED();break;
+  }
+  save();render();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){F.q=t.value;const p=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p);return}
+  if(t.dataset.art){const a=S.articles.find(x=>x.id===artId);a[t.dataset.art]=t.value;if(t.dataset.art==='body'){$('#wcnt').textContent=`· ${wc(t.value)} parole (obiettivo 500–900)`}save();return}
+  if(t.dataset.p){setPath(t.dataset.p,t.value);
+    if(t.type==='color'){const row=t.parentElement;row.querySelector('input[type=text]:last-child').value=t.value}
+    if(t.dataset.live)$('#homePrev').innerHTML=homeHTML();
+    save();
+    if(t.dataset.p.startsWith('brand.palette')&&t.type==='text'&&/^#[0-9a-f]{6}$/i.test(t.value)){const c=t.parentElement.querySelector('input[type=color]');c.value=t.value}
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='fs'){F.status=t.value;return render()}
+  if(t.dataset.chk){setPath(t.dataset.chk,t.checked);save();return render()}
+  if(t.dataset.art==='status'||t.dataset.art==='rubrica'){save()}
+});
+$('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='blog-companion-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.notes)throw 0;if(!confirm('Sostituire i dati attuali con quelli del file?'))return;S=d;save();render();toast('Importato')}catch(_){alert('File non valido')}});e.target.value=''};
+localStorage.setItem(KEY,JSON.stringify(S));
+render();
+</script>
+</body>
+</html>

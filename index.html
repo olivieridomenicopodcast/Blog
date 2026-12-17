@@ -473,6 +473,9 @@ const waves=(g,x,y,d)=>{for(let i=1;i<=3;i++)g.r(x+d*i*4,y-i*2,1,i*4,C.ocra)};
 const phone=(g,x,y)=>{g.r(x,y,8,12,C.ink);g.r(x+1,y+1,6,10,C.navy);g.r(x+3,y+3,1,5,C.ocra);g.r(x+4,y+4,1,3,C.ocra);g.r(x+5,y+5,1,1,C.ocra)};
 const hex=(g,cx,cy,col)=>{const W=[4,6,8,10,10,8,6,4],s=2;const d=(ox,oy,c)=>W.forEach((w,i)=>g.r(cx-w*s/2+ox,cy-8+i*s+oy,w*s,s,c));[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>d(a,b,C.ink));d(0,0,col);g.r(cx-3,cy-3,6,2,'rgba(255,255,255,.35)')};
 const ptxt=(g,s,x,y,c)=>{const F={P:['111','101','111','100','100'],I:['111','010','010','010','111'],V:['101','101','101','101','010'],A:['010','101','111','101','101'],'.':['000','000','000','000','010']};[...s].forEach((ch,i)=>F[ch].forEach((row,j)=>[...row].forEach((b,k)=>{if(b==='1')g.r(x+i*4+k,y+j,1,1,c)})))};
+const station=(g,x,y)=>{g.r(x,y,50,22,C.ink);g.r(x+2,y+2,46,18,'#2c2c2c');g.r(x+5,y+4,20,9,'#111');g.r(x+6,y+5,18,7,C.ocra);[8,12,16,20].forEach(d=>g.r(x+d,y+7,2,3,C.ink));g.r(x+27,y+5,4,4,C.grey);g.r(x+27,y+11,4,4,C.grey);g.r(x+33,y+4,13,13,'#555');g.r(x+34,y+5,11,11,'#8a8a8a');g.r(x+38,y+9,3,3,C.ink);for(let i=0;i<6;i++)g.r(x+5+i*4,y+16,3,2,C.grey);g.r(x+4,y+22,6,2,C.ink);g.r(x+40,y+22,6,2,C.ink)};
+const mic=(g,x,y)=>{g.r(x,y-14,2,14,C.ink);g.r(x-3,y-22,8,9,'#555');g.r(x-2,y-21,6,6,C.ocra);g.r(x-4,y-1,10,2,C.ink)};
+const qsl=g=>{[[96,14,C.brick],[110,14,C.paper],[124,14,C.ocra],[96,28,C.paper],[110,28,C.green],[124,28,C.blue]].forEach(([x,y,c])=>{g.r(x,y,12,10,C.ink);g.r(x+1,y+1,10,8,c);g.r(x+2,y+3,6,1,C.ink);g.r(x+2,y+5,4,1,C.ink)})};
 const cube=(g,x,y)=>{g.r(x,y,10,10,C.brownD);g.r(x+1,y+1,8,8,C.brown);g.r(x+1,y+1,8,2,'#8a6040')};
 
 const SC={
@@ -485,16 +488,18 @@ const SC={
  b1p3(g){room(g,'#E6DABD','#9A7352');g.r(116,84,26,24,C.ink);g.r(118,86,22,12,'#444');for(let i=0;i<4;i++)g.r(120+i*5,100,3,3,C.ocra);
   g.r(22,104,14,9,C.paper);g.r(30,108,14,9,C.paper);g.r(24,106,8,1,C.grey);g.r(32,110,8,1,C.grey);
   person(g,66,108,ME({kid:1,f:1,face:'grin'}));guitar(g,50,90);note(g,100,66);note(g,86,52);note(g,36,64);note(g,26,50,C.brick)},
- b2p1(g){room(g,'#D9C9A4','#8B6B4E');win(g,14,12);g.r(104,16,22,18,C.ink);g.r(106,18,18,14,C.ocra);
-  person(g,50,108,ME({kid:1,f:1,face:'smile'}));
-  const m=person(g,110,108,{hair:'#9A9A9A',shirt:C.blue,pants:'#3b3b3b',f:-1,face:'open',armL:'out'});radio(g,m.hands.L.x-1,m.hands.L.y-8)},
- b2p2(g){room(g,'#D9C9A4','#8B6B4E');win(g,14,12);
-  person(g,56,108,ME({kid:1,f:1,face:'open',eyes:'wow'}));sparkle(g,32,72);sparkle(g,80,76);
-  const m=person(g,118,108,{hair:'#9A9A9A',shirt:C.blue,pants:'#3b3b3b',f:-1,face:'smile',armL:'out'});radio(g,m.hands.L.x-1,m.hands.L.y-8)},
+ b2p1(g){room(g,'#D9C9A4','#8B6B4E');win(g,14,12);qsl(g);
+  person(g,40,108,ME({kid:1,f:1,face:'smile'}));
+  person(g,142,108,{hair:'#9A9A9A',shirt:C.blue,pants:'#3b3b3b',f:-1,face:'open'});
+  desk(g,60,88,100);station(g,72,66);mic(g,126,88)},
+ b2p2(g){room(g,'#D9C9A4','#8B6B4E');win(g,14,12);qsl(g);
+  person(g,40,108,ME({kid:1,f:1,face:'open',eyes:'wow'}));sparkle(g,18,78);sparkle(g,62,70);
+  person(g,142,108,{hair:'#9A9A9A',shirt:C.blue,pants:'#3b3b3b',f:-1,face:'smile'});
+  desk(g,60,88,100);station(g,72,66);mic(g,126,88)},
  b2p3(g){room(g,'#CFE0D8','#8B6B4E');
   const p=person(g,44,108,ME({f:1,face:'grin',armR:'up',hp:true}));
   const cx=p.hands.R.x-2,cy=p.hands.R.y-10;g.r(cx,cy,14,10,C.ink);g.r(cx+1,cy+1,12,8,C.paper);g.r(cx+1,cy+1,12,3,C.ocra);g.r(cx+8,cy+5,1,1,C.green);g.r(cx+9,cy+6,1,1,C.green);g.r(cx+10,cy+5,1,1,C.green);g.r(cx+11,cy+4,1,1,C.green);g.r(cx+2,cy+5,4,1,C.grey);g.r(cx+2,cy+7,6,1,C.grey);
-  desk(g,8,88,144);g.r(84,70,38,18,C.ink);g.r(86,72,34,14,'#444');g.r(89,74,12,6,C.ocra);g.r(104,74,6,6,C.grey);g.r(112,74,6,6,C.grey);g.r(116,50,1,20,C.ink);g.r(115,48,3,3,C.brick);waves(g,120,56,1);waves(g,112,56,-1)},
+  desk(g,8,88,144);station(g,84,66);g.r(116,46,1,20,C.ink);g.r(115,44,3,3,C.brick);waves(g,120,52,1);waves(g,112,52,-1)},
  b3p1(g){room(g,'#DDD0B2','#7B5B45');g.r(24,70,112,26,'#2F5675');
   const p=person(g,80,108,ME({f:1,face:'grin',hp:true,armR:'out'}));
   g.r(24,88,112,24,C.blue);g.r(18,76,12,36,'#2F5675');g.r(130,76,12,36,'#2F5675');phone(g,p.hands.R.x-1,p.hands.R.y-12);note(g,126,64);note(g,40,60,C.brick);note(g,30,78)},

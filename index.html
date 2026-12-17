@@ -87,7 +87,7 @@ label{display:block;font:600 12px var(--sans);text-transform:uppercase;letter-sp
 
 <script>
 /* ============ SEED: materiale iniziale incollato da ChatGPT (tutto da rivedere) ============ */
-const SEED = () => ({
+const BASE = () => ({
   v: 1,
   brand: {
     name: 'Troppe Schede Aperte',
@@ -182,13 +182,55 @@ const SEED = () => ({
 });
 function n(type,text,note,status,wrong){return {id:'n'+Math.random().toString(36).slice(2,9),type,text,note:note||'',status:status||'nuova',wrong:!!wrong,src:'ChatGPT',at:Date.now()}}
 
+const SHEET=['Vista frontale','Vista laterale','Vista a tre quarti','Espressione felice','Espressione perplessa','Espressione arrabbiata','Espressione disperata','Espressione sarcastica','Versione seduta al computer'];
+function addV2(s){
+  if(s.comic)return s;
+  s.v=2;
+  s.comic={
+    concept:'Non un semplice fumetto sulla multipotenzialità: il racconto ironico di una persona che cerca di vivere mille vite contemporaneamente, mentre cerca di capire come pagare le bollette e trovare il tempo per fare tutto. Filo conduttore: «Una vita sola. Troppe idee.»',
+    format:'Fumetti brevissimi disegnati da me in pixel art su iPad. Situazioni semplici, quotidiane e ironiche sulla mia vita e sulla multipotenzialità. Obiettivo invariato: una community di persone che si riconoscono nel vivere con troppe passioni, idee, progetti e poco tempo.',
+    rules:'Storie molto brevi: 3–6 vignette\nSituazioni quotidiane e facilmente riconoscibili\nDialoghi essenziali\nConclusione ironica: una battuta o un piccolo colpo di scena\nPersonaggi e ambientazioni riutilizzabili, per semplificare la produzione',
+    styleRef:'Partenza: qualcosa tipo Stardew Valley, ma più semplice. Poi: forse 8-bit è ancora più adatto. Direzione attuale: pixel art 8-bit. Obiettivo: uno stile riconoscibile, non una riproduzione fedele dei videogiochi classici.',
+    styleKeys:'Pixel art 8-bit: grafica essenziale, pochi pixel, forme riconoscibili\nPalette limitata: identità coerente, produzione semplice\nEspressività: espressioni marcate, situazioni comprensibili anche con pochi dettagli',
+    avatarLook:'', avatarNotes:'Alter ego digitale che rappresenta me, riutilizzabile in tutti gli episodi.',
+    tool:'iPad', panelSize:'', canvas:'', grid:'',
+    palette:s.brand.palette.map(p=>({n:p.n,c:p.c})),
+    sheet:SHEET.map(t=>({t,d:false})),
+    places:'Fabbrica\nCasa / scrivania col computer\n(da aggiungere)',
+    cast:''
+  };
+  const mk=(title,topic)=>({id:'s'+Math.random().toString(36).slice(2,9),title,topic,status:'idea',panels:[{desc:'',dialog:''},{desc:'',dialog:''},{desc:'',dialog:''}],gag:'',notes:''});
+  s.strips=[
+    mk('Il tempo libero dopo una giornata in fabbrica','Fabbrica'),
+    mk('L\'ennesima nuova passione','Passioni'),
+    mk('Lavoro dipendente vs freelance','Doppia vita'),
+    mk('Il progetto iniziato e mai concluso','Incompiuti'),
+    mk('Troppe idee, una sola vita','Multipotenzialità')
+  ];
+  s.notes.unshift(
+    n('idea','Cambio di formato: non più (solo) articoli, ma fumetti brevissimi in pixel art disegnati da me su iPad.','Dal resoconto del progetto','tengo'),
+    n('stile','Stile: pixel art 8-bit, pochi pixel, forme riconoscibili. Inizialmente riferimento Stardew Valley ma più semplice.','Direzione attuale','tengo'),
+    n('stile','Palette limitata: identità coerente e produzione semplice.','','tengo'),
+    n('stile','Espressioni marcate: leggibili anche con pochi dettagli.','','tengo'),
+    n('stile','Protagonista = mio avatar, alter ego digitale riutilizzabile in tutti gli episodi.','','tengo'),
+    n('idea','Personaggi e ambientazioni riutilizzabili per semplificare la produzione.','','tengo'),
+    n('dubbio','Articoli o solo fumetti? Il formato è cambiato ma tutto il materiale precedente parla di articoli (rubriche, ritmo settimanale, newsletter). Decidere cosa resta.','Impatta rubriche, ritmo editoriale, piattaforma e piano','nuova',true),
+    n('dubbio','Il resoconto dà "Troppe Schede Aperte" come nome definito, ma avevi detto che probabilmente il titolo sarà diverso.','Resta provvisorio','nuova'),
+    n('dubbio','Il ritmo di 1 articolo/settimana vale anche per i fumetti? Un fumetto in pixel art costa molto più tempo di 700 parole.','Rischio: trasformare il blog in un\'altra fabbrica','nuova')
+  );
+  s.plan.push({t:'Definire l\'aspetto fisico dell\'avatar',d:false},{t:'Creare la character sheet (vedi Stile & avatar)',d:false},{t:'Definire la palette di colori definitiva',d:false},{t:'Stabilire dimensioni e griglia dei disegni',d:false},{t:'Creare i primi ambienti riutilizzabili',d:false},{t:'Realizzare il primo fumetto',d:false});
+  if((s.brand.visual||'').startsWith('Editoriale'))s.brand.visual='Fumetti brevi in pixel art 8-bit disegnati su iPad: palette limitata, espressioni marcate, avatar riutilizzabile. (Prima idea: stile editoriale da quaderno con illustrazioni miste, ora superata.)';
+  return s;
+}
+const SEED=()=>addV2(BASE());
+
 /* ============ STATE ============ */
 const KEY='blog-companion-v1';
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.v)S=SEED();
+if(!S||!S.v)S=SEED();else addV2(S);
 let tab=localStorage.getItem('blog-tab')||'raccolta';
 let F={type:'tutte',status:'attive',q:''};
-let artId=null;
+let artId=null,stripId=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -203,8 +245,8 @@ function applyBrand(){
 }
 function setPath(path,val){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=val}
 
-const TABS=[['raccolta','Raccolta'],['articoli','Articoli'],['identita','Identità'],['rubriche','Rubriche'],['homepage','Homepage'],['piano','Piano']];
-const TYPES={idea:'Idea',nome:'Nome',frase:'Frase',domanda:'Domanda',dubbio:'Da sistemare'};
+const TABS=[['raccolta','Raccolta'],['fumetti','Fumetti'],['stile','Stile & avatar'],['articoli','Articoli'],['identita','Identità'],['rubriche','Rubriche'],['homepage','Homepage'],['piano','Piano']];
+const TYPES={stile:'Stile',idea:'Idea',nome:'Nome',frase:'Frase',domanda:'Domanda',dubbio:'Da sistemare'};
 
 /* ============ VIEWS ============ */
 function renderNav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}
@@ -311,13 +353,51 @@ function vPiano(){
   <div class="row" style="margin-top:10px"><button data-a="reset">Ripristina materiale iniziale (cancella le modifiche)</button></div></div>`;
 }
 
-const VIEWS={raccolta:vRaccolta,articoli:vArticoli,identita:vIdentita,rubriche:vRubriche,homepage:vHomepage,piano:vPiano};
+
+const SST=['idea','sceneggiatura','disegno','pubblicato'];
+function vFumetti(){
+  if(stripId){const i=S.strips.findIndex(x=>x.id===stripId);if(i>=0)return vStrip(i);stripId=null}
+  return `<h2>Fumetti</h2><p class="sub">${esc(S.comic.concept)}</p>
+  <div class="card"><strong>Regole del formato</strong><div class="txt" style="white-space:pre-wrap;margin-top:6px">${esc(S.comic.rules)}</div></div>
+  <div class="row" style="margin:14px 0"><button class="pri" data-a="addStrip">+ Nuovo fumetto</button></div>
+  ${SST.map(s=>{const l=S.strips.filter(a=>a.status===s);return l.length?`<h3>${s[0].toUpperCase()+s.slice(1)} · ${l.length}</h3>`+l.map(a=>`<div class="card"><div class="row"><div class="grow"><strong>${esc(a.title||'Senza titolo')}</strong><div class="stats">${esc(a.topic||'—')} · ${a.panels.length} vignette${a.panels.length<3||a.panels.length>6?' · ⚠ fuori da 3–6':''}${a.gag?' · finale scritto':''}</div></div><button data-a="openStrip" data-id="${a.id}">Apri</button></div></div>`).join(''):''}).join('')}`;
+}
+function vStrip(i){
+  const s=S.strips[i],P=`strips.${i}`;
+  return `<div class="row" style="margin-bottom:10px"><button data-a="backStrip">← Fumetti</button><div class="grow"></div><button class="ghost" data-a="delStrip">Elimina fumetto</button></div>
+  <label>Titolo / situazione</label><input data-p="${P}.title" value="${esc(s.title)}" style="font:400 24px var(--serif)">
+  <div class="row"><div class="grow"><label>Stato</label><select data-p="${P}.status">${SST.map(x=>`<option ${s.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="grow"><label>Tema</label><input data-p="${P}.topic" value="${esc(s.topic)}"></div></div>
+  <h3>Vignette · ${s.panels.length} <span class="stats">(obiettivo 3–6)</span></h3>
+  ${s.panels.map((p,k)=>`<div class="card"><div class="row"><span class="chip car">${k+1}</span><div class="grow"></div><button class="ghost" data-a="delPanel" data-i="${k}">✕</button></div>
+   <label>Cosa si vede</label><textarea data-p="${P}.panels.${k}.desc" style="min-height:56px">${esc(p.desc)}</textarea>
+   <label>Dialogo (essenziale)</label><input data-p="${P}.panels.${k}.dialog" value="${esc(p.dialog)}"></div>`).join('')}
+  <button data-a="addPanel">+ Vignetta</button>
+  <label>Battuta / colpo di scena finale</label><textarea data-p="${P}.gag">${esc(s.gag)}</textarea>
+  <label>Appunti</label><textarea data-p="${P}.notes">${esc(s.notes)}</textarea>`;
+}
+function vStile(){
+  const c=S.comic,f=(k,l,ta)=>`<label>${l}</label>${ta?`<textarea data-p="comic.${k}">${esc(c[k])}</textarea>`:`<input data-p="comic.${k}" value="${esc(c[k])}">`}`;
+  const done=c.sheet.filter(x=>x.d).length;
+  return `<h2>Stile &amp; avatar</h2><p class="sub">Formato, grafica, protagonista e specifiche tecniche dei disegni.</p>
+  <div class="grid2"><div>
+   ${f('concept','Concetto alla base',1)}${f('format','Formato',1)}${f('rules','Regole dei fumetti',1)}${f('styleRef','Riferimenti di stile',1)}${f('styleKeys','Caratteristiche grafiche',1)}
+   <h3>Specifiche tecniche</h3>${f('tool','App / strumento')}${f('canvas','Dimensioni tela (px)')}${f('panelSize','Dimensione vignetta')}${f('grid','Griglia / layout della striscia')}
+   ${f('places','Ambienti riutilizzabili',1)}</div>
+  <div><h3 style="margin-top:0">Avatar</h3>${f('avatarNotes','Idea di base',1)}${f('avatarLook','Aspetto fisico (capelli, vestiti, tratti distintivi…)',1)}${f('cast','Altri personaggi ricorrenti',1)}
+   <h3>Character sheet · ${done}/${c.sheet.length}</h3><div class="card">${c.sheet.map((x,i)=>`<div class="todo ${x.d?'done':''}"><input type="checkbox" data-chk="comic.sheet.${i}.d" ${x.d?'checked':''}><span class="grow">${esc(x.t)}</span></div>`).join('')}</div>
+   <h3>Palette pixel art <span class="stats">(${c.palette.length} colori)</span></h3>
+   <div class="pal">${c.palette.map((p,i)=>`<div><input type="color" data-p="comic.palette.${i}.c" value="${p.c}"><input type="text" data-p="comic.palette.${i}.n" value="${esc(p.n)}"><input type="text" data-p="comic.palette.${i}.c" value="${p.c}"><button class="ghost" data-a="delSw" data-i="${i}">✕</button></div>`).join('')}</div>
+   <div style="margin-top:10px"><button data-a="addSw">+ Colore</button></div></div></div>`;
+}
+
+const VIEWS={fumetti:vFumetti,stile:vStile,raccolta:vRaccolta,articoli:vArticoli,identita:vIdentita,rubriche:vRubriche,homepage:vHomepage,piano:vPiano};
 function render(){renderNav();$('#app').innerHTML=VIEWS[tab]();applyBrand()}
 
 /* ============ EVENTS ============ */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab],[data-a],[data-f]');if(!t)return;
-  if(t.dataset.tab){tab=t.dataset.tab;artId=null;localStorage.setItem('blog-tab',tab);return render()}
+  if(t.dataset.tab){tab=t.dataset.tab;artId=null;stripId=null;localStorage.setItem('blog-tab',tab);return render()}
   if(t.dataset.f){F.type=t.dataset.f;return render()}
   const a=t.dataset.a,card=t.closest('[data-id]'),id=card&&card.dataset.id||t.dataset.id;
   const note=S.notes.find(x=>x.id===id);
@@ -328,6 +408,14 @@ document.addEventListener('click',e=>{
    case 'nDel':if(!confirm('Eliminare?'))return;S.notes=S.notes.filter(x=>x!==note);break;
    case 'nEdit':{const v=prompt('Testo',note.text);if(v===null)return;note.text=v;const m=prompt('Nota',note.note);if(m!==null)note.note=m;break}
    case 'nToArt':{const na={id:'a'+uid(),title:note.text.slice(0,90),status:'idea',rubrica:'',question:'',todo:'',body:note.note};S.articles.push(na);note.status='tengo';toast('Creato articolo-idea');break}
+   case 'addStrip':{const ns={id:'s'+uid(),title:'',topic:'',status:'idea',panels:[{desc:'',dialog:''},{desc:'',dialog:''},{desc:'',dialog:''}],gag:'',notes:''};S.strips.push(ns);stripId=ns.id;break}
+   case 'openStrip':stripId=id;break;
+   case 'backStrip':stripId=null;break;
+   case 'delStrip':if(!confirm('Eliminare questo fumetto?'))return;S.strips=S.strips.filter(x=>x.id!==stripId);stripId=null;break;
+   case 'addPanel':S.strips.find(x=>x.id===stripId).panels.push({desc:'',dialog:''});break;
+   case 'delPanel':S.strips.find(x=>x.id===stripId).panels.splice(+t.dataset.i,1);break;
+   case 'addSw':S.comic.palette.push({n:'Nuovo',c:'#888888'});break;
+   case 'delSw':S.comic.palette.splice(+t.dataset.i,1);break;
    case 'addArt':{const na={id:'a'+uid(),title:'',status:'idea',rubrica:'',question:'',todo:'',body:''};S.articles.push(na);artId=na.id;break}
    case 'openArt':artId=id;break;
    case 'back':artId=null;break;
@@ -348,7 +436,7 @@ document.addEventListener('input',e=>{
     if(t.type==='color'){const row=t.parentElement;row.querySelector('input[type=text]:last-child').value=t.value}
     if(t.dataset.live)$('#homePrev').innerHTML=homeHTML();
     save();
-    if(t.dataset.p.startsWith('brand.palette')&&t.type==='text'&&/^#[0-9a-f]{6}$/i.test(t.value)){const c=t.parentElement.querySelector('input[type=color]');c.value=t.value}
+    if(/^(brand|comic)\.palette/.test(t.dataset.p)&&t.type==='text'&&/^#[0-9a-f]{6}$/i.test(t.value)){const c=t.parentElement.querySelector('input[type=color]');c.value=t.value}
   }
 });
 document.addEventListener('change',e=>{
@@ -356,10 +444,11 @@ document.addEventListener('change',e=>{
   if(t.id==='fs'){F.status=t.value;return render()}
   if(t.dataset.chk){setPath(t.dataset.chk,t.checked);save();return render()}
   if(t.dataset.art==='status'||t.dataset.art==='rubrica'){save()}
+  if(t.tagName==='SELECT'&&t.dataset.p){save();render()}
 });
 $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='blog-companion-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
 $('#imp').onclick=()=>$('#file').click();
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.notes)throw 0;if(!confirm('Sostituire i dati attuali con quelli del file?'))return;S=d;save();render();toast('Importato')}catch(_){alert('File non valido')}});e.target.value=''};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.notes)throw 0;if(!confirm('Sostituire i dati attuali con quelli del file?'))return;S=addV2(d);save();render();toast('Importato')}catch(_){alert('File non valido')}});e.target.value=''};
 localStorage.setItem(KEY,JSON.stringify(S));
 render();
 </script>

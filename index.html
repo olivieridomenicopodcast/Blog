@@ -433,7 +433,7 @@ function EX1(){
      P('b6p2')]
    ]};
 }
-function addV3(s){if(s.exv!==2){s.examples=[EX1()];s.exv=2}return s}
+function addV3(s){if(s.exv!==2){s.examples=[EX1()];s.exv=2}if(s.comic&&!s.comic.avatarLook)s.comic.avatarLook='Da adulto: barba folta castana con striature grigie, capelli scuri con ciuffo alto e lati corti, sopracciglia marcate, pelle chiara, sciarpa/colletto scuro. Da piccolo: senza barba, capelli castani.';return s}
 
 const C={ink:'#202020',paper:'#F4F0E7',ocra:'#D6B66C',brick:'#B64D3E',skin:'#E3AE84',brown:'#6B4630',brownD:'#4A2F20',blue:'#3F6E8C',navy:'#26394A',green:'#4A7C59',grey:'#8E8A82',lgrey:'#C9C3B5',purple:'#7A5CA8',teal:'#4A9A9A',ice:'#BFE3EE',iceD:'#8FC3D6',white:'#FFFFFF'};
 function mkG(cv){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;return{r(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}}}
@@ -453,8 +453,14 @@ function person(g,cx,fy,o){
   r(hx,top,hs,hs,sk);
   r(hx-1,top-2,hs+2,5,o.hair);r(hx-1,top+3,2,3,o.hair);r(hx+hs-1,top+3,2,3,o.hair);
   if(o.hs==='spiky'){r(hx+1,top-5,3,3,o.hair);r(hx+6,top-6,3,4,o.hair);r(hx+hs-3,top-4,3,2,o.hair)}
+  if(o.hs==='quiff'){r(hx+1,top-5,hs-3,3,o.hair);r(hx+3,top-7,hs-7,2,o.hair);r(hx+hs-5,top-8,4,3,o.hair)}
+  if(o.beard){const bc='#5a3a28',gc='#8d8378';
+    r(hx-1,top+5,3,hs-4,bc);r(hx+hs-2,top+5,3,hs-4,bc);
+    r(hx+1,top+hs-7,hs-2,2,bc);
+    r(hx-1,top+hs-2,hs+2,5,bc);r(hx+1,top+hs+3,hs-2,2,bc);r(hx+3,top+hs+4,hs-6,2,gc);r(hx+5,top+hs-1,2,2,gc)}
   const ey=top+(hs*.45|0),eh=k?2:3,sh=f>0?1:0;
   [hx+2+sh,hx+hs-4+sh].forEach(ex=>{
+    if(!k)r(ex-1,ey-3,4,2,o.hair);
     if(o.eyes==='wow'){r(ex-1,ey-1,4,eh+2,C.white);r(ex+(f>0?1:0),ey,2,eh,C.ink)}else r(ex,ey,2,eh,C.ink)});
   const my=top+hs-4,mx=hx+(hs>>1)-3+sh,fc=o.face||'smile';
   if(fc==='smile'){r(mx,my,6,1,C.ink);r(mx-1,my-1,1,1,C.ink);r(mx+6,my-1,1,1,C.ink)}
@@ -464,7 +470,7 @@ function person(g,cx,fy,o){
   if(o.hp){r(hx-1,top-3,hs+2,2,C.ink);r(hx-1,top-3,2,7,C.ink);r(hx+hs-1,top-3,2,7,C.ink);r(hx-3,top+3,3,6,C.ink);r(hx+hs,top+3,3,6,C.ink)}
   return {hands,top};
 }
-const ME=(o)=>Object.assign({hair:C.brownD,shirt:C.brick,pants:C.navy},o);
+const ME=(o)=>Object.assign({hair:C.brownD,shirt:C.brick,pants:C.navy},o.kid?{}:{beard:true,hs:'quiff'},o);
 const room=(g,wall,floor)=>{g.r(0,0,160,100,wall);g.r(0,96,160,4,'rgba(0,0,0,.18)');g.r(0,100,160,20,floor);for(let x=0;x<160;x+=20)g.r(x,100,1,20,'rgba(0,0,0,.2)');g.r(0,100,160,1,'rgba(0,0,0,.3)')};
 const win=(g,x,y)=>{g.r(x,y,28,32,C.ink);g.r(x+2,y+2,24,28,'#9CD3E6');g.r(x+13,y+2,2,28,C.ink);g.r(x+2,y+15,24,2,C.ink);g.r(x+5,y+5,7,3,C.paper);g.r(x+17,y+20,7,3,C.paper)};
 const desk=(g,x,y,w)=>{g.r(x,y,w,5,C.brown);g.r(x,y+5,w,120-y-5,C.brownD);g.r(x,y+5,w,2,'rgba(0,0,0,.25)')};
@@ -563,7 +569,7 @@ function cellHTML(ei,ri,ci,p){
   ${exEdit?`<textarea data-p="${P}.text" data-bub=".bub" style="min-height:48px;margin-top:8px">${esc(p.text)}</textarea><input data-p="${P}.cap" data-bub=".cap" value="${esc(p.cap)}" placeholder="testo narrativo (opzionale)" style="margin-top:4px">`:''}</div>`;
 }
 function vEsempi(){
-  return `<h2>Esempi</h2><p class="sub">Post di prova disegnati in pixel art, per vedere come potrebbe essere il blog. I testi sono quelli scritti da te: le righe senza parentesi sono nel fumetto, le parentesi sono solo indicazioni. Avatar, colori e scene sono una mia prima bozza.</p>
+  return `<h2>Esempi</h2><p class="sub">Post di prova disegnati in pixel art, per vedere come potrebbe essere il blog. I testi sono quelli scritti da te: le righe senza parentesi sono nel fumetto, le parentesi sono solo indicazioni. L'avatar adulto ha la barba come nella tua foto; colori e scene sono una mia prima bozza.</p>
   <div class="row noview" style="margin-bottom:16px"><button data-a="shareEx">🔗 Condividi questa pagina</button><label class="inl"><input type="checkbox" id="exEdit" ${exEdit?'checked':''}> Modifica testi</label></div>
   ${S.examples.map((ex,ei)=>`<article class="ex">${exEdit?`<input data-p="examples.${ei}.title" value="${esc(ex.title)}"><textarea data-p="examples.${ei}.intro">${esc(ex.intro)}</textarea>`:`<div class="chip car">${esc(ex.title)}</div><p class="exintro">${esc(ex.intro)}</p>`}
   ${ex.rows.map((row,ri)=>`<div class="exrow" style="--n:${row.length}">${row.map((p,ci)=>cellHTML(ei,ri,ci,p)).join('')}</div>`).join('')}</article>`).join('')}`;

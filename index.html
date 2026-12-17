@@ -85,6 +85,14 @@ label{display:block;font:600 12px var(--sans);text-transform:uppercase;letter-sp
 .ptag{position:absolute;left:6px;bottom:6px;background:#202020;color:#F4F0E7;font:400 12px 'Pixelify Sans',ui-monospace,monospace;padding:2px 7px;z-index:2;max-width:92%}
 .view nav,.view header.top .row,.view .noview,.view .sub{display:none}
 .view main{padding-top:30px}
+.rpg .ovl{gap:12px;padding:3px}
+.rpg .cap,.rpg .bub{border:0;border-radius:0;color:#fff;text-shadow:2px 2px 0 #000;box-shadow:0 -3px 0 0 #fff,0 3px 0 0 #fff,-3px 0 0 0 #fff,3px 0 0 0 #fff,inset 0 0 0 2px #8fa2ff;padding:6px 10px}
+.rpg .cap{background:linear-gradient(#2d46c4,#13218a);align-self:stretch;padding-right:22px;position:relative}
+.rpg .cap::after{content:'\25BC';position:absolute;right:7px;bottom:3px;font-size:9px;animation:blink 1s steps(1) infinite}
+.rpg .bub{background:linear-gradient(#17174a,#07071f)}
+.rpg .bub::before{border-top-color:#fff}
+.rpg .bub::after{border-top-color:#0a0a2e}
+@keyframes blink{50%{opacity:0}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--carbone);color:var(--carta);padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -266,7 +274,7 @@ function applyBrand(){
 }
 function setPath(path,val){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=val}
 
-const TABS=[['raccolta','Raccolta'],['fumetti','Fumetti'],['esempi','Esempi'],['stile','Stile & avatar'],['articoli','Articoli'],['identita','Identità'],['rubriche','Rubriche'],['homepage','Homepage'],['piano','Piano']];
+const TABS=[['raccolta','Raccolta'],['fumetti','Fumetti'],['esempi','Esempi'],['rpg','Prova RPG'],['stile','Stile & avatar'],['articoli','Articoli'],['identita','Identità'],['rubriche','Rubriche'],['homepage','Homepage'],['piano','Piano']];
 const TYPES={stile:'Stile',idea:'Idea',nome:'Nome',frase:'Frase',domanda:'Domanda',dubbio:'Da sistemare'};
 
 /* ============ VIEWS ============ */
@@ -566,17 +574,21 @@ let exEdit=false;
 function cellHTML(ei,ri,ci,p){
   const P=`examples.${ei}.rows.${ri}.${ci}`,tx=Math.min(92,Math.max(8,(p.tx-6)/.88));
   return `<div class="pcell"><div class="pnl"><canvas data-scene="${p.scene}" width="160" height="120"></canvas><div class="ovl"><div class="cap">${esc(p.cap)}</div><div class="bub" style="--tx:${tx}%">${esc(p.text)}</div></div></div>
-  ${exEdit?`<textarea data-p="${P}.text" data-bub=".bub" style="min-height:48px;margin-top:8px">${esc(p.text)}</textarea><input data-p="${P}.cap" data-bub=".cap" value="${esc(p.cap)}" placeholder="testo narrativo (opzionale)" style="margin-top:4px">`:''}</div>`;
+  ${exEdit&&!rpgMode?`<textarea data-p="${P}.text" data-bub=".bub" style="min-height:48px;margin-top:8px">${esc(p.text)}</textarea><input data-p="${P}.cap" data-bub=".cap" value="${esc(p.cap)}" placeholder="testo narrativo (opzionale)" style="margin-top:4px">`:''}</div>`;
 }
-function vEsempi(){
+let rpgMode=false;
+function vEsempi(rpg){
+  rpgMode=!!rpg;
+  if(rpg)return `<h2>Prova RPG</h2><p class="sub">Stesso post di Esempi, ma con le finestre di dialogo da videogioco di ruolo al posto dei riquadri gialli. I testi sono gli stessi: si modificano nella pagina Esempi.</p>
+  ${S.examples.map((ex,ei)=>`<article class="ex rpg"><div class="chip car">${esc(ex.title)} · versione RPG</div><p class="exintro">${esc(ex.intro)}</p>${ex.rows.map((row,ri)=>`<div class="exrow">${row.map((p,ci)=>cellHTML(ei,ri,ci,p)).join('')}</div>`).join('')}</article>`).join('')}`;
   return `<h2>Esempi</h2><p class="sub">Post di prova disegnati in pixel art, per vedere come potrebbe essere il blog. I testi sono quelli scritti da te: le righe senza parentesi sono nel fumetto, le parentesi sono solo indicazioni. L'avatar adulto ha la barba corta e nera; colori e scene sono una mia prima bozza.</p>
   <div class="row noview" style="margin-bottom:16px"><button data-a="shareEx">🔗 Condividi questa pagina</button><label class="inl"><input type="checkbox" id="exEdit" ${exEdit?'checked':''}> Modifica testi</label></div>
   ${S.examples.map((ex,ei)=>`<article class="ex">${exEdit?`<input data-p="examples.${ei}.title" value="${esc(ex.title)}"><textarea data-p="examples.${ei}.intro">${esc(ex.intro)}</textarea>`:`<div class="chip car">${esc(ex.title)}</div><p class="exintro">${esc(ex.intro)}</p>`}
   ${ex.rows.map((row,ri)=>`<div class="exrow" style="--n:${row.length}">${row.map((p,ci)=>cellHTML(ei,ri,ci,p)).join('')}</div>`).join('')}</article>`).join('')}`;
 }
 
-const VIEWS={esempi:vEsempi,fumetti:vFumetti,stile:vStile,raccolta:vRaccolta,articoli:vArticoli,identita:vIdentita,rubriche:vRubriche,homepage:vHomepage,piano:vPiano};
-function render(){renderNav();$('#app').innerHTML=VIEWS[tab]();applyBrand();if(tab==='esempi')drawExamples()}
+const VIEWS={esempi:()=>vEsempi(),rpg:()=>vEsempi(true),fumetti:vFumetti,stile:vStile,raccolta:vRaccolta,articoli:vArticoli,identita:vIdentita,rubriche:vRubriche,homepage:vHomepage,piano:vPiano};
+function render(){renderNav();$('#app').innerHTML=VIEWS[tab]();applyBrand();if(tab==='esempi'||tab==='rpg')drawExamples()}
 
 /* ============ EVENTS ============ */
 document.addEventListener('click',e=>{

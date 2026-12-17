@@ -75,7 +75,10 @@ label{display:block;font:600 12px var(--sans);text-transform:uppercase;letter-sp
 @media(max-width:800px){.exrow{grid-template-columns:1fr}}
 .pnl{position:relative;border:4px solid var(--carbone);background:#000;box-shadow:5px 5px 0 var(--carbone)}
 .pnl canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
-.bub{position:absolute;left:6%;right:6%;top:8px;background:#fff;color:#202020;border:3px solid #202020;padding:6px 9px;font:400 15px/1.25 'Pixelify Sans',ui-monospace,monospace;z-index:2}
+.ovl{position:absolute;left:6%;right:6%;top:8px;z-index:2;display:flex;flex-direction:column;gap:8px}
+.cap{background:#D6B66C;color:#202020;border:3px solid #202020;padding:4px 8px;font:400 14px/1.25 'Pixelify Sans',ui-monospace,monospace;align-self:flex-start}
+.cap:empty{display:none}
+.bub{position:relative;margin-bottom:10px;background:#fff;color:#202020;border:3px solid #202020;padding:6px 9px;font:400 15px/1.25 'Pixelify Sans',ui-monospace,monospace}
 .bub:empty{display:none}
 .bub::before{content:'';position:absolute;left:calc(var(--tx) - 10px);top:100%;border:10px solid transparent;border-top-color:#202020;border-bottom:0}
 .bub::after{content:'';position:absolute;left:calc(var(--tx) - 6px);top:calc(100% - 3px);border:7px solid transparent;border-top-color:#fff;border-bottom:0}
@@ -404,27 +407,27 @@ function vStile(){
 }
 /* ===== ESEMPI: motore pixel art (tutto disegnato a codice su canvas 160x120) ===== */
 function EX1(){
-  const P=(scene,text,tx,tag)=>({scene,text:text||'',tx:tx||50,tag:tag||''});
+  const P=(scene,text,tx,cap)=>({scene,text:text||'',tx:tx||50,cap:cap||''});
   return {id:'e1',title:'Presentazione (post di prova)',
    intro:'Col passare del tempo ho capito che il modo più facile che ho per presentarmi, è fare direttamente vedere come funziono.',
    rows:[
-    [P('b1p1','Prova ad ascoltare questa doppia copia pirata del Black Album di questa band chiamata Metallica!',29,'Da piccolo, con Rodo'),
+    [P('b1p1','Prova ad ascoltare questa doppia copia pirata del Black Album di questa band chiamata Metallica!',29,'Io da piccolo col mio amico Rodolfo.'),
      P('b1p2','Fighi, voglio imparare a suonare e fare anche io questa musica!',39),
-     P('b1p3','',50,'Poi, da solo')],
-    [P('b2p1','Con questa radio puoi parlare coi radioamatori di tutto il mondo!',68,'Da piccolo, con Marco'),
+     P('b1p3')],
+    [P('b2p1','Con questa radio puoi parlare coi radioamatori di tutto il mondo!',68,'Io da piccolo e mio patrigno Marco.'),
      P('b2p2','Figo! Mi piacerebbe in futuro anche a me poterlo fare',36),
-     P('b2p3','',50,'Da grande: la licenza')],
-    [P('b3p1','Figo, voglio farne uno anche io!',50,'Be My Diary di Rossella Pivanti'),
-     P('b3p2','',50,'Partita IVA: podcast coach, editor, sound designer')],
-    [P('b4p1','Figo, vorrei farne uno anche io!',74,'Gioco da tavolo'),
-     P('b4p2','',50,'Arena Extinctio')],
-    [P('b5p1','Figo, vorrei imparare anche io!',27,'Videogioco 2D'),
-     P('b5p2','',50,'Ghiaccio Scivolaccio')],
-    [P('b6p1','Figo, vorrei anche io fare un blog dove racconto qualcosa di me',39,'Ogni Maledetto Lunedì su Due, Zerocalcare'),
-     P('b6p2','',50,'Questo blog, in pixel art')]
+     P('b2p3')],
+    [P('b3p1','Figo, voglio farne uno anche io!',50,'Io che ascolto il podcast Be My Diary di Rossella Pivanti.'),
+     P('b3p2')],
+    [P('b4p1','Figo, vorrei farne uno anche io!',74,'Io che gioco a un gioco da tavolo.'),
+     P('b4p2')],
+    [P('b5p1','Figo, vorrei imparare anche io!',27,'Io che gioco a un videogioco in 2D.'),
+     P('b5p2')],
+    [P('b6p1','Figo, vorrei anche io fare un blog dove racconto qualcosa di me',39,'Io che leggo Ogni Maledetto Lunedì Su Due di Zerocalcare.'),
+     P('b6p2')]
    ]};
 }
-function addV3(s){if(!s.examples)s.examples=[EX1()];return s}
+function addV3(s){if(s.exv!==2){s.examples=[EX1()];s.exv=2}return s}
 
 const C={ink:'#202020',paper:'#F4F0E7',ocra:'#D6B66C',brick:'#B64D3E',skin:'#E3AE84',brown:'#6B4630',brownD:'#4A2F20',blue:'#3F6E8C',navy:'#26394A',green:'#4A7C59',grey:'#8E8A82',lgrey:'#C9C3B5',purple:'#7A5CA8',teal:'#4A9A9A',ice:'#BFE3EE',iceD:'#8FC3D6',white:'#FFFFFF'};
 function mkG(cv){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;return{r(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}}}
@@ -532,15 +535,15 @@ const SC={
 };
 function drawExamples(){document.querySelectorAll('canvas[data-scene]').forEach(cv=>{const f=SC[cv.dataset.scene];if(f)f(mkG(cv))})}
 
-let exEdit=false,exTags=true;
+let exEdit=false;
 function cellHTML(ei,ri,ci,p){
   const P=`examples.${ei}.rows.${ri}.${ci}`,tx=Math.min(92,Math.max(8,(p.tx-6)/.88));
-  return `<div class="pcell"><div class="pnl"><canvas data-scene="${p.scene}" width="160" height="120"></canvas><div class="bub" style="--tx:${tx}%">${esc(p.text)}</div>${exTags&&p.tag?`<span class="ptag">${esc(p.tag)}</span>`:''}</div>
-  ${exEdit?`<textarea data-p="${P}.text" data-bub=".bub" style="min-height:48px;margin-top:8px">${esc(p.text)}</textarea><input data-p="${P}.tag" value="${esc(p.tag)}" placeholder="didascalia (opzionale)" style="margin-top:4px">`:''}</div>`;
+  return `<div class="pcell"><div class="pnl"><canvas data-scene="${p.scene}" width="160" height="120"></canvas><div class="ovl"><div class="cap">${esc(p.cap)}</div><div class="bub" style="--tx:${tx}%">${esc(p.text)}</div></div></div>
+  ${exEdit?`<textarea data-p="${P}.text" data-bub=".bub" style="min-height:48px;margin-top:8px">${esc(p.text)}</textarea><input data-p="${P}.cap" data-bub=".cap" value="${esc(p.cap)}" placeholder="testo narrativo (opzionale)" style="margin-top:4px">`:''}</div>`;
 }
 function vEsempi(){
-  return `<h2>Esempi</h2><p class="sub">Post di prova disegnati in pixel art, per vedere come potrebbe essere il blog. Avatar, colori e scene sono una mia prima bozza: da correggere.</p>
-  <div class="row" style="margin-bottom:16px"><label class="inl"><input type="checkbox" id="exTags" ${exTags?'checked':''}> Didascalie</label><label class="inl"><input type="checkbox" id="exEdit" ${exEdit?'checked':''}> Modifica testi</label></div>
+  return `<h2>Esempi</h2><p class="sub">Post di prova disegnati in pixel art, per vedere come potrebbe essere il blog. I testi sono quelli scritti da te: le righe senza parentesi sono nel fumetto, le parentesi sono solo indicazioni. Avatar, colori e scene sono una mia prima bozza.</p>
+  <div class="row" style="margin-bottom:16px"><label class="inl"><input type="checkbox" id="exEdit" ${exEdit?'checked':''}> Modifica testi</label></div>
   ${S.examples.map((ex,ei)=>`<article class="ex">${exEdit?`<input data-p="examples.${ei}.title" value="${esc(ex.title)}"><textarea data-p="examples.${ei}.intro">${esc(ex.intro)}</textarea>`:`<div class="chip car">${esc(ex.title)}</div><p class="exintro">${esc(ex.intro)}</p>`}
   ${ex.rows.map((row,ri)=>`<div class="exrow" style="--n:${row.length}">${row.map((p,ci)=>cellHTML(ei,ri,ci,p)).join('')}</div>`).join('')}</article>`).join('')}`;
 }
@@ -597,7 +600,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='fs'){F.status=t.value;return render()}
-  if(t.id==='exTags'){exTags=t.checked;return render()}
   if(t.id==='exEdit'){exEdit=t.checked;return render()}
   if(tab==='esempi'&&t.dataset.p&&!t.dataset.bub){save();return render()}
   if(t.dataset.chk){setPath(t.dataset.chk,t.checked);save();return render()}

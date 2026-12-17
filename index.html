@@ -485,9 +485,19 @@ const SC={
  b1p2(g){room(g,'#E6DABD','#9A7352');poster(g,118,14);
   person(g,60,108,ME({kid:1,f:1,face:'open',eyes:'wow'}));person(g,112,108,{kid:1,hair:C.ink,hs:'spiky',shirt:C.green,pants:C.navy,f:-1,face:'smile'});
   sparkle(g,38,70);sparkle(g,84,66);sparkle(g,80,92);note(g,96,60);note(g,130,74)},
- b1p3(g){room(g,'#E6DABD','#9A7352');g.r(116,84,26,24,C.ink);g.r(118,86,22,12,'#444');for(let i=0;i<4;i++)g.r(120+i*5,100,3,3,C.ocra);
-  g.r(22,104,14,9,C.paper);g.r(30,108,14,9,C.paper);g.r(24,106,8,1,C.grey);g.r(32,110,8,1,C.grey);
-  person(g,66,108,ME({kid:1,f:1,face:'grin'}));guitar(g,50,90);note(g,100,66);note(g,86,52);note(g,36,64);note(g,26,50,C.brick)},
+ b1p3(g){room(g,'#E6DABD','#9A7352');
+  /* sinistra: suono */
+  g.r(58,84,20,24,C.ink);g.r(60,86,16,11,'#444');for(let i=0;i<3;i++)g.r(62+i*5,100,3,3,C.ocra);
+  g.r(38,106,14,9,C.paper);g.r(40,108,8,1,C.grey);g.r(40,111,6,1,C.grey);
+  person(g,24,108,ME({kid:1,f:1,face:'grin'}));guitar(g,10,90);note(g,66,66);note(g,54,50);note(g,10,64);note(g,30,46,C.brick);
+  /* destra: registro con la DAW */
+  person(g,98,108,ME({kid:1,f:1,face:'smile',hp:true}));
+  g.r(112,52,46,42,C.ink);g.r(114,54,42,38,'#1b2a38');
+  [[C.green,56],[C.ocra,66],[C.brick,76]].forEach(([c,y],t)=>{g.r(114,y-1,42,1,'#34495e');for(let i=0;i<19;i++){const h=2+((i*(5+t*2)+t*3)%7);g.r(116+i*2,y+4-(h>>1),1,h,c)}});
+  g.r(136,54,1,38,C.paper);g.r(114,86,42,6,'#111');g.r(117,88,3,3,C.brick);g.r(124,88,1,3,C.paper);g.r(127,88,1,3,C.paper);
+  g.r(128,94,10,4,C.ink);desk(g,84,98,76);
+  /* divisore */
+  g.r(78,0,4,120,C.ink)},
  b2p1(g){room(g,'#D9C9A4','#8B6B4E');win(g,14,12);qsl(g);
   person(g,40,108,ME({kid:1,f:1,face:'smile'}));
   person(g,142,108,{hair:'#9A9A9A',shirt:C.blue,pants:'#3b3b3b',f:-1,face:'open'});

@@ -93,6 +93,9 @@ label{display:block;font:600 12px var(--sans);text-transform:uppercase;letter-sp
 .rpg .bub::before{border-top-color:#fff}
 .rpg .bub::after{border-top-color:#0a0a2e}
 @keyframes blink{50%{opacity:0}}
+.cs .ovl{right:36%}
+.cs .exrow{grid-template-columns:repeat(2,1fr)}
+@media(max-width:800px){.cs .exrow{grid-template-columns:1fr}.cs .ovl{right:20%}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--carbone);color:var(--carta);padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -247,7 +250,7 @@ function addV2(s){
   if((s.brand.visual||'').startsWith('Editoriale'))s.brand.visual='Fumetti brevi in pixel art 8-bit disegnati su iPad: palette limitata, espressioni marcate, avatar riutilizzabile. (Prima idea: stile editoriale da quaderno con illustrazioni miste, ora superata.)';
   return s;
 }
-const SEED=()=>addV3(addV2(BASE()));
+const SEED=()=>addV4(addV3(addV2(BASE())));
 
 /* ============ STATE ============ */
 const KEY='blog-companion-v1';
@@ -256,7 +259,7 @@ const b64e=t=>btoa(Array.from(new TextEncoder().encode(t),c=>String.fromCharCode
 const b64d=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)))};
 let S; if(!VIEW)try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(VIEW){S=SEED();try{const q=location.hash.split('=')[1];if(q)S.examples=JSON.parse(b64d(q))}catch(e){}document.body.classList.add('view')}
-else if(!S||!S.v)S=SEED();else addV3(addV2(S));
+else if(!S||!S.v)S=SEED();else addV4(addV3(addV2(S)));
 let tab=VIEW?'esempi':localStorage.getItem('blog-tab')||'raccolta';
 let F={type:'tutte',status:'attive',q:''};
 let artId=null,stripId=null;
@@ -274,7 +277,7 @@ function applyBrand(){
 }
 function setPath(path,val){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=val}
 
-const TABS=[['raccolta','Raccolta'],['fumetti','Fumetti'],['esempi','Esempi'],['rpg','Prova RPG'],['stile','Stile & avatar'],['articoli','Articoli'],['identita','Identità'],['rubriche','Rubriche'],['homepage','Homepage'],['piano','Piano']];
+const TABS=[['raccolta','Raccolta'],['fumetti','Fumetti'],['esempi','Esempi'],['rpg','Prova RPG'],['claude','Claude Stories'],['stile','Stile & avatar'],['articoli','Articoli'],['identita','Identità'],['rubriche','Rubriche'],['homepage','Homepage'],['piano','Piano']];
 const TYPES={stile:'Stile',idea:'Idea',nome:'Nome',frase:'Frase',domanda:'Domanda',dubbio:'Da sistemare'};
 
 /* ============ VIEWS ============ */
@@ -441,6 +444,15 @@ function EX1(){
      P('b6p2')]
    ]};
 }
+function addV4(s){if(!s.cs||!s.cs[0].panels)s.cs=[{id:'cs1',title:'Una scheda sola',
+  note:'Storia inventata da me. Struttura: una promessa piccola ("ne chiudo una"), la deriva (il tutorial), la conseguenza (la fabbrica), la resa dei conti (chiudere tutto) e un finale che riapre una scheda: quella dei fumetti in pixel art, cioè questo blog.',
+  panels:[
+   {scene:'cs1',tx:36,cap:'Io, alle 23:47, con un solo obiettivo: chiudere una scheda.',text:'Ne chiudo una e vado a dormire. Giuro.'},
+   {scene:'cs2',tx:38,cap:'La scheda in questione: un tutorial su come costruire un sintetizzatore modulare.',text:'Lo guardo solo un minuto.'},
+   {scene:'cs3',tx:36,cap:'Tre ore dopo.',text:'Manca solo un ultimo componente. Poi dormo.'},
+   {scene:'cs4',tx:55,cap:'Il giorno dopo, in fabbrica.',text:'Non è che ho dormito poco. Ho dormito in modo creativo.'},
+   {scene:'cs5',tx:36,cap:'La sera dopo, rimetto ordine.',text:'Chiusa. Chiusa. Chiusa. Chiusa.'},
+   {scene:'cs6',tx:36,cap:'E ne rimane una sola.',text:'Figo, vorrei imparare a fare fumetti in pixel art!'}]}];return s}
 function addV3(s){if(s.exv!==2){s.examples=[EX1()];s.exv=2}if(s.comic&&!s.comic.avatarLook)s.comic.avatarLook='Da adulto: barba corta e curata, nera (in pixel art: fine e piccola), capelli scuri con ciuffo alto e lati corti, sopracciglia marcate, pelle chiara, sciarpa/colletto scuro. Da piccolo: senza barba, capelli castani.';return s}
 
 const C={ink:'#202020',paper:'#F4F0E7',ocra:'#D6B66C',brick:'#B64D3E',skin:'#E3AE84',brown:'#6B4630',brownD:'#4A2F20',blue:'#3F6E8C',navy:'#26394A',green:'#4A7C59',grey:'#8E8A82',lgrey:'#C9C3B5',purple:'#7A5CA8',teal:'#4A9A9A',ice:'#BFE3EE',iceD:'#8FC3D6',white:'#FFFFFF'};
@@ -469,7 +481,7 @@ function person(g,cx,fy,o){
   const ey=top+(hs*.45|0),eh=k?2:3,sh=f>0?1:0;
   [hx+2+sh,hx+hs-4+sh].forEach(ex=>{
     if(!k)r(ex-1,ey-3,4,2,o.hair);
-    if(o.eyes==='wow'){r(ex-1,ey-1,4,eh+2,C.white);r(ex+(f>0?1:0),ey,2,eh,C.ink)}else r(ex,ey,2,eh,C.ink)});
+    if(o.eyes==='wow'){r(ex-1,ey-1,4,eh+2,C.white);r(ex+(f>0?1:0),ey,2,eh,C.ink)}else if(o.eyes==='closed')r(ex-1,ey+1,4,1,C.ink);else r(ex,ey,2,eh,C.ink)});
   const my=top+hs-4,mx=hx+(hs>>1)-3+sh,fc=o.face||'smile';
   if(fc==='smile'){r(mx,my,6,1,C.ink);r(mx-1,my-1,1,1,C.ink);r(mx+6,my-1,1,1,C.ink)}
   else if(fc==='grin'){r(mx-1,my-2,8,4,C.ink);r(mx,my-1,6,2,C.white)}
@@ -498,6 +510,30 @@ const mic=(g,x,y)=>{g.r(x,y-14,2,14,C.ink);g.r(x-3,y-22,8,9,'#555');g.r(x-2,y-21
 const qsl=g=>{[[96,14,C.brick],[110,14,C.paper],[124,14,C.ocra],[96,28,C.paper],[110,28,C.green],[124,28,C.blue]].forEach(([x,y,c])=>{g.r(x,y,12,10,C.ink);g.r(x+1,y+1,10,8,c);g.r(x+2,y+3,6,1,C.ink);g.r(x+2,y+5,4,1,C.ink)})};
 const cube=(g,x,y)=>{g.r(x,y,10,10,C.brownD);g.r(x+1,y+1,8,8,C.brown);g.r(x+1,y+1,8,2,'#8a6040')};
 
+function hand(g,cx,cy,len,ang,c){for(let t=0;t<=len;t++)g.r(cx+Math.round(Math.sin(ang)*t),cy-Math.round(Math.cos(ang)*t),1,1,c)}
+function night(g,o){
+  g.r(0,0,160,100,'#1f2a44');g.r(0,96,160,4,'rgba(0,0,0,.3)');g.r(0,100,160,20,'#3b3030');for(let x=0;x<160;x+=20)g.r(x,100,1,20,'rgba(0,0,0,.25)');
+  g.r(112,10,22,22,C.ink);g.r(114,12,18,18,C.paper);[[123,13],[123,28],[115,21],[130,21]].forEach(([x,y])=>g.r(x,y,1,1,C.ink));
+  const [h,m]=o.clock;hand(g,123,21,4,((h%12)+m/60)*Math.PI/6,C.ink);hand(g,123,21,7,m*Math.PI/30,C.ink);g.r(123,21,1,1,C.brick);
+  g.r(6,78,14,22,'#2b2b2b');g.r(9,84,8,1,C.ocra);g.r(9,90,8,1,C.ocra);g.r(12,44,3,34,C.brown);g.r(11,38,5,7,C.ink);
+  g.r(23,91,20,13,C.ink);g.r(24,92,18,11,C.green);g.r(25,83,16,9,C.ink);g.r(26,84,14,7,C.brick);g.r(28,76,12,8,C.ink);g.r(29,77,10,6,C.blue);
+  person(g,o.px||58,108,ME({f:1,face:o.face||'flat',eyes:o.eyes}));
+  desk(g,44,90,116);
+  g.r(68,83,6,7,C.paper);g.r(74,85,2,3,C.paper);g.r(69,84,4,2,'#5a3a28');g.r(70,78,1,3,'rgba(255,255,255,.5)');g.r(72,75,1,3,'rgba(255,255,255,.5)');
+  if((o.mugs||1)>1){g.r(46,83,6,7,C.paper);g.r(52,85,2,3,C.paper);g.r(47,84,4,2,'#5a3a28')}
+  if(o.cables){g.r(60,92,44,1,C.brick);g.r(92,94,52,1,C.blue);g.r(110,92,30,1,C.green)}
+  g.r(108,87,14,4,C.ink);g.r(78,48,74,40,C.ink);g.r(80,50,70,34,'#e9e4d8');g.r(80,50,70,5,'#b9b3a5');
+  const tc=[C.brick,C.ocra,C.green,C.blue,C.purple,C.teal],n=o.tabs,st=Math.floor(68/n);
+  for(let i=0;i<n;i++)g.r(81+i*st,51,Math.max(1,st-(st>2?1:0)),4,n===1?C.white:tc[i%6]);
+  if(o.newTab){g.r(81+(n-1)*st,51,st-1,4,C.white);sparkle(g,81+(n-1)*st,46)}
+  const sc=o.screen;
+  if(sc==='video'){g.r(84,58,26,18,'#333');g.r(94,63,1,8,C.ocra);g.r(95,64,1,6,C.ocra);g.r(96,65,1,4,C.ocra);g.r(97,66,1,2,C.ocra);for(let i=0;i<4;i++)g.r(114,58+i*4,30,2,C.lgrey);g.r(84,79,60,2,C.lgrey)}
+  if(sc==='synth'){g.r(80,55,70,29,'#1d1d1d');for(let r=0;r<2;r++){const y=57+r*13;g.r(82,y,66,11,'#3a3a3a');for(let i=0;i<6;i++)g.r(86+i*10,y+3,4,4,[C.ocra,C.grey,C.brick][i%3])}g.r(90,66,1,6,C.brick);g.r(106,66,1,6,C.green);g.r(130,66,1,6,C.blue)}
+  if(sc==='blank'){g.r(100,66,30,6,C.ink);g.r(101,67,28,4,C.white)}
+  if(sc==='editor'){for(let i=0;i<8;i++)for(let j=0;j<6;j++)g.r(84+i*4,57+j*4,4,4,(i+j)%2?'#fff':'#ddd');
+    g.r(94,60,14,4,C.brownD);g.r(94,64,14,9,C.skin);g.r(97,67,2,2,C.ink);g.r(103,67,2,2,C.ink);g.r(94,72,14,3,'#151515');
+    [C.brick,C.ocra,C.green,C.blue,C.purple,C.ink].forEach((c,k)=>g.r(124+(k%2)*10,58+(k>>1)*9,8,7,c))}
+}
 const SC={
  b1p1(g){room(g,'#E6DABD','#9A7352');poster(g,118,14);boombox(g,128,106);
   const rd=person(g,46,108,{kid:1,hair:C.ink,hs:'spiky',shirt:C.green,pants:C.navy,f:1,face:'open',armR:'up'});cassette(g,rd.hands.R.x-6,rd.hands.R.y-10);
@@ -566,7 +602,20 @@ const SC={
   const cols=[C.ocra,'#CFE0D8',C.ice,C.lgrey,C.ocra,null];
   for(let j=0;j<2;j++)for(let i=0;i<3;i++){const px=75+i*22,py=41+j*23,cl=cols[j*3+i];g.r(px,py,21,22,C.ink);if(!cl)continue;g.r(px+1,py+1,19,20,cl);g.r(px+7,py+5,6,6,C.skin);g.r(px+7,py+4,6,2,C.brownD);g.r(px+6,py+11,8,7,C.brick)}
   g.r(p.hands.R.x-8,p.hands.R.y+1,10,1,C.ocra);
-  g.r(98,90,18,6,C.ink);desk(g,0,96,160)}
+  g.r(98,90,18,6,C.ink);desk(g,0,96,160)},
+
+ cs1(g){night(g,{clock:[23,47],tabs:16,newTab:true,screen:'video',face:'flat'})},
+ cs2(g){night(g,{clock:[23,49],tabs:16,screen:'synth',face:'open',eyes:'wow',px:62})},
+ cs3(g){night(g,{clock:[2,47],tabs:34,screen:'synth',face:'flat',eyes:'closed',mugs:2,cables:true})},
+ cs4(g){
+  g.r(0,0,160,100,'#bdb6a4');g.r(0,10,160,16,'#9fb7c4');for(let x=10;x<160;x+=30)g.r(x,10,2,16,'#bdb6a4');g.r(20,0,30,4,'#fff6c8');g.r(100,0,30,4,'#fff6c8');
+  g.r(0,100,160,20,'#5e5e5e');for(let x=0;x<160;x+=8)g.r(x,104,4,3,(x/8)%2?C.ink:C.ocra);
+  g.r(0,82,160,5,'#3a3a3a');g.r(0,87,160,4,'#555');for(let x=2;x<160;x+=6)g.r(x,88,2,2,C.grey);
+  const unit=(x,y,w,h)=>{g.r(x,y,w,h,C.ink);g.r(x+1,y+1,w-2,h-2,'#EDE4CE');g.r(x+(w>>1),y+1,1,h-2,C.grey);g.r(x+(w>>1)-3,y+(h>>1),2,3,C.grey);g.r(x+(w>>1)+2,y+(h>>1),2,3,C.grey)};
+  unit(10,62,32,20);unit(48,66,24,16);unit(118,64,30,18);
+  person(g,90,108,ME({f:1,face:'open',eyes:'closed',shirt:'#E0802B'}));g.r(83,84,15,1,C.paper);g.r(83,90,15,1,C.paper)},
+ cs5(g){night(g,{clock:[21,15],tabs:5,screen:'blank',face:'smile'});sparkle(g,70,64)},
+ cs6(g){night(g,{clock:[23,47],tabs:1,screen:'editor',face:'grin',eyes:'wow'});sparkle(g,156,46);sparkle(g,72,66)}
 };
 function drawExamples(){document.querySelectorAll('canvas[data-scene]').forEach(cv=>{const f=SC[cv.dataset.scene];if(f)f(mkG(cv))})}
 
@@ -575,6 +624,13 @@ function cellHTML(ei,ri,ci,p){
   const P=`examples.${ei}.rows.${ri}.${ci}`,tx=Math.min(92,Math.max(8,(p.tx-6)/.88));
   return `<div class="pcell"><div class="pnl"><canvas data-scene="${p.scene}" width="160" height="120"></canvas><div class="ovl"><div class="cap">${esc(p.cap)}</div><div class="bub" style="--tx:${tx}%">${esc(p.text)}</div></div></div>
   ${exEdit&&!rpgMode?`<textarea data-p="${P}.text" data-bub=".bub" style="min-height:48px;margin-top:8px">${esc(p.text)}</textarea><input data-p="${P}.cap" data-bub=".cap" value="${esc(p.cap)}" placeholder="testo narrativo (opzionale)" style="margin-top:4px">`:''}</div>`;
+}
+let csRpg=true,csEdit=false;
+function vClaude(){
+  return `<h2>Claude Stories</h2><p class="sub">Storie inventate da me, scritte e disegnate come penso le faresti tu. Non sono episodi veri della tua vita: servono a vedere un'altra voce possibile.</p>
+  <div class="row" style="margin-bottom:16px"><label class="inl"><input type="checkbox" id="csRpg" ${csRpg?'checked':''}> Finestre RPG</label><label class="inl"><input type="checkbox" id="csEdit" ${csEdit?'checked':''}> Modifica testi</label></div>
+  ${S.cs.map((c,i)=>`<article class="ex cs ${csRpg?'rpg':''}"><div class="chip car">${esc(c.title)}</div><div class="exrow" style="margin-top:14px">${c.panels.map((p,k)=>{const tx=Math.min(92,Math.max(8,(p.tx-6)/.58)),P=`cs.${i}.panels.${k}`;return `<div class="pcell"><div class="pnl"><canvas data-scene="${p.scene}" width="160" height="120"></canvas><div class="ovl"><div class="cap">${esc(p.cap)}</div><div class="bub" style="--tx:${tx}%">${esc(p.text)}</div></div></div>
+  ${csEdit?`<textarea data-p="${P}.text" data-bub=".bub" style="min-height:48px;margin-top:8px">${esc(p.text)}</textarea><input data-p="${P}.cap" data-bub=".cap" value="${esc(p.cap)}" style="margin-top:4px">`:''}</div>`}).join('')}</div><p class="stats" style="max-width:760px">${esc(c.note)}</p></article>`).join('')}`;
 }
 let rpgMode=false;
 function vEsempi(rpg){
@@ -587,8 +643,8 @@ function vEsempi(rpg){
   ${ex.rows.map((row,ri)=>`<div class="exrow" style="--n:${row.length}">${row.map((p,ci)=>cellHTML(ei,ri,ci,p)).join('')}</div>`).join('')}</article>`).join('')}`;
 }
 
-const VIEWS={esempi:()=>vEsempi(),rpg:()=>vEsempi(true),fumetti:vFumetti,stile:vStile,raccolta:vRaccolta,articoli:vArticoli,identita:vIdentita,rubriche:vRubriche,homepage:vHomepage,piano:vPiano};
-function render(){renderNav();$('#app').innerHTML=VIEWS[tab]();applyBrand();if(tab==='esempi'||tab==='rpg')drawExamples()}
+const VIEWS={claude:vClaude,esempi:()=>vEsempi(),rpg:()=>vEsempi(true),fumetti:vFumetti,stile:vStile,raccolta:vRaccolta,articoli:vArticoli,identita:vIdentita,rubriche:vRubriche,homepage:vHomepage,piano:vPiano};
+function render(){renderNav();$('#app').innerHTML=VIEWS[tab]();applyBrand();if(tab==='esempi'||tab==='rpg'||tab==='claude')drawExamples()}
 
 /* ============ EVENTS ============ */
 document.addEventListener('click',e=>{
@@ -641,6 +697,8 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='fs'){F.status=t.value;return render()}
   if(t.id==='exEdit'){exEdit=t.checked;return render()}
+  if(t.id==='csRpg'){csRpg=t.checked;return render()}
+  if(t.id==='csEdit'){csEdit=t.checked;return render()}
   if(tab==='esempi'&&t.dataset.p&&!t.dataset.bub){save();return render()}
   if(t.dataset.chk){setPath(t.dataset.chk,t.checked);save();return render()}
   if(t.dataset.art==='status'||t.dataset.art==='rubrica'){save()}
@@ -648,7 +706,7 @@ document.addEventListener('change',e=>{
 });
 $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='blog-companion-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
 $('#imp').onclick=()=>$('#file').click();
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.notes)throw 0;if(!confirm('Sostituire i dati attuali con quelli del file?'))return;S=addV3(addV2(d));save();render();toast('Importato')}catch(_){alert('File non valido')}});e.target.value=''};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.notes)throw 0;if(!confirm('Sostituire i dati attuali con quelli del file?'))return;S=addV4(addV3(addV2(d)));save();render();toast('Importato')}catch(_){alert('File non valido')}});e.target.value=''};
 if(!VIEW)localStorage.setItem(KEY,JSON.stringify(S));
 render();
 </script>
